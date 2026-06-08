@@ -1,0 +1,37 @@
+# Entornos virtuales
+venv/
+.venv/
+env/
+
+# Python cache
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Variables de entorno locales
+.env
+
+# Git
+.git
+.gitignore
+
+# Archivos locales de desarrollo/test
+uploads/*
+!uploads/.gitkeep
+test/
+tests/
+bitacora_trabajo.txt
+
+# IDEs
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Docker
+Dockerfile
+.dockerignore

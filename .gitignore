@@ -1,0 +1,43 @@
+# --- Archivos de Sistema (macOS, Windows) ---
+.DS_Store
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+
+# --- Entorno y Variables ---
+.env
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+*.pem
+.venv/
+
+# --- Dependencias (Node, Python, etc.) ---
+node_modules/
+jspm_packages/
+venv/
+.venv/
+env/
+__pycache__/
+*.py[cod]
+
+# --- Builds y Logs ---
+dist/
+build/
+out/
+logs/
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# --- IDEs y Editores ---
+.vscode/
+.idea/
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+bitacora_trabajo.txt
