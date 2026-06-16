@@ -21,6 +21,7 @@ from app.modules.peajes.api.peajes_api import router as peajes_router
 from app.modules.encomiendas.api.encomienda_api import router as encomiendas_router
 from app.modules.taller.api.taller_api import router as taller_router
 from app.modules.pagovacaciones.api.pagovacaciones_api import router as pagovacaciones_router
+from app.modules.workflows.api.workflows_api import router as workflows_router
 from app.core.deps import check_role
 from app.modules.gestion_usuario.models.rol import Role
 from fastapi.staticfiles import StaticFiles
@@ -159,3 +160,4 @@ app.include_router(peajes_router, prefix="/api/v1")
 app.include_router(encomiendas_router, prefix="/api/v1")
 app.include_router(taller_router, prefix="/api/v1")
 app.include_router(pagovacaciones_router, prefix="/api/v1")
+app.include_router(workflows_router, prefix="/api/v1")
