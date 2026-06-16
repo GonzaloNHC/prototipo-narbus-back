@@ -24,10 +24,13 @@ else:
     # Optimización para Neon + Cloud Run
     connect_args = {
         "connect_timeout": 10,
-        "gssencmode": "disable",
         "client_encoding": "utf8",
-        "options": "-c datestyle=DMY"
     }
+    if "neon.tech" in SQLALCHEMY_DATABASE_URL:
+        connect_args.update({
+            "gssencmode": "disable",
+            "options": "-c datestyle=DMY",
+        })
     engine_kwargs = {
         "connect_args": connect_args,
         "poolclass": NullPool,
@@ -56,12 +59,17 @@ ASYNC_DATABASE_URL = re.sub(r"\?.*$", "", ASYNC_DATABASE_URL)
 
 async_connect_args = {}
 if ASYNC_DATABASE_URL.startswith("postgresql+asyncpg"):
-    async_connect_args = {
-        "server_settings": {"datestyle": "DMY"},
-        "command_timeout": 15
-    }
     if "neon.tech" in SQLALCHEMY_DATABASE_URL:
-        async_connect_args["ssl"] = "require"
+        async_connect_args = {
+            "server_settings": {"datestyle": "DMY"},
+            "command_timeout": 15,
+            "ssl": "require"
+        }
+    else:
+        async_connect_args = {
+            "command_timeout": 15,
+            "ssl": False
+        }
 
 async_engine = create_async_engine(
     ASYNC_DATABASE_URL,

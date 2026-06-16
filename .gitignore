@@ -21,6 +21,7 @@ venv/
 env/
 __pycache__/
 *.py[cod]
+.codex_tmp_*/
 
 # --- Builds y Logs ---
 dist/
