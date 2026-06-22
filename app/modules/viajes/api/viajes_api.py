@@ -203,7 +203,7 @@ def get_daily_performance(
 @router.get("/dashboard/full", response_model=ViajesDashboardFull)
 def get_dashboard_full(
     page: int = Query(1, ge=1),
-    limit: int = Query(100, ge=1, le=10000),
+    limit: int = Query(100, ge=1, le=100000),
     threshold: float = Query(30.0),
     fecha_inicio: Optional[date] = Query(None),
     fecha_fin: Optional[date] = Query(None),

@@ -36,6 +36,10 @@ class ViajesRepository:
         return cast(func.nullif(clean_str, ''), Float)
 
     @staticmethod
+    def _passengers_expr():
+        return func.coalesce(ViajesRepository._clean_numeric(ViajesModel.boletos), 0)
+
+    @staticmethod
     def _clean_numeric_val(val: Any) -> float:
         """Versión Python de _clean_numeric para procesar valores ya recuperados."""
         if val is None: return 0.0
@@ -48,6 +52,19 @@ class ViajesRepository:
             return float(clean_str) if clean_str else 0.0
         except ValueError:
             return 0.0
+
+    @staticmethod
+    def _total_passengers(row: ViajesModel) -> float:
+        return ViajesRepository._clean_numeric_val(row.boletos)
+
+    @staticmethod
+    def _apply_occupancy(row: ViajesModel) -> None:
+        pax = ViajesRepository._total_passengers(row)
+        seats = ViajesRepository._clean_numeric_val(row.cant_asientos)
+
+        occ = (pax / seats) * 100
+        row.ocupacion = f"{round(occ, 2)}%"
+        row.ocupacion_decimal = round(occ / 100, 4)
 
     @staticmethod
     def _normalize_day_name(d: str) -> str:
@@ -97,7 +114,13 @@ class ViajesRepository:
         # Filtros globales de negocio:
         # 1. Excluir viajes con venta 0 (no representativos para ocupación)
         venta_limpia = ViajesRepository._clean_numeric(ViajesModel.venta)
-        query = query.filter(venta_limpia != 0)
+        pasajes_limpios = ViajesRepository._passengers_expr()
+        asientos_limpios = ViajesRepository._clean_numeric(ViajesModel.cant_asientos)
+        query = query.filter(
+            venta_limpia != 0,
+            pasajes_limpios > 0,
+            asientos_limpios > 0,
+        )
 
         # 2. Excluir servicios especiales por clasificación o nombre específico
         query = query.filter(
@@ -140,8 +163,10 @@ class ViajesRepository:
             ))
             for t in trayectos:
                 t_clean = t.upper().strip()
+                t_compact = t_clean.replace(" - ", "-").replace(" -", "-").replace("- ", "-")
                 trayecto_filters.append(or_(
                     hybrid_trayecto.ilike(f"%{t_clean}%"),
+                    hybrid_trayecto.ilike(f"%{t_compact}%"),
                     ViajesModel.origen.ilike(f"%{t_clean}%"),
                     ViajesModel.destino.ilike(f"%{t_clean}%")
                 ))
@@ -204,8 +229,8 @@ class ViajesRepository:
             data = []
             for row in results:
                 row.nombre_conductor = None
-                # Formatear trayecto como Origen-Destino
-                if row.origen and row.destino:
+                # Mantener el trayecto real de la BD; solo usar origen-destino si viene vacio.
+                if not row.trayecto and row.origen and row.destino:
                     row.trayecto = f"{row.origen}-{row.destino}".upper()
                 
                 # Asignación dinámica de clasificación en Python
@@ -217,15 +242,7 @@ class ViajesRepository:
                         row.clasificacion = "RURAL"
                 
                 # Para lightweight, evitamos los cálculos numéricos caros de ocupación e ignoramos conductor
-                pax = ViajesRepository._clean_numeric_val(row.boletos)
-                seats = ViajesRepository._clean_numeric_val(row.cant_asientos)
-                if seats > 0:
-                    occ = (pax / seats) * 100
-                    row.ocupacion = f"{round(occ, 2)}%"
-                    row.ocupacion_decimal = round(occ / 100, 4)
-                else:
-                    row.ocupacion = "0%"
-                    row.ocupacion_decimal = 0
+                ViajesRepository._apply_occupancy(row)
                 data.append(row)
             return data, total
 
@@ -246,8 +263,8 @@ class ViajesRepository:
         data = []
         for row, nom_c in results:
             row.nombre_conductor = nom_c
-            # Formatear trayecto como Origen-Destino
-            if row.origen and row.destino:
+            # Mantener el trayecto real de la BD; solo usar origen-destino si viene vacio.
+            if not row.trayecto and row.origen and row.destino:
                 row.trayecto = f"{row.origen}-{row.destino}".upper()
             
             # Asignación dinámica de clasificación en Python
@@ -260,15 +277,7 @@ class ViajesRepository:
             
             # Recalcular ocupación al estilo Power BI (Solo Boletos / Asientos)
             # Ignoramos el cálculo de la vista que suma boletos_ruta
-            pax = ViajesRepository._clean_numeric_val(row.boletos)
-            seats = ViajesRepository._clean_numeric_val(row.cant_asientos)
-            if seats > 0:
-                occ = (pax / seats) * 100
-                row.ocupacion = f"{round(occ, 2)}%"
-                row.ocupacion_decimal = round(occ / 100, 4)
-            else:
-                row.ocupacion = "0%"
-                row.ocupacion_decimal = 0
+            ViajesRepository._apply_occupancy(row)
 
             data.append(row)
         return data, total
@@ -282,10 +291,10 @@ class ViajesRepository:
         asientos_limpios = ViajesRepository._clean_numeric(ViajesModel.cant_asientos)
         
         query = db.query(
-            func.sum(ViajesRepository._clean_numeric(ViajesModel.boletos)).label("total_boletos"),
+            func.sum(ViajesRepository._passengers_expr()).label("total_boletos"),
             func.sum(v_total - v_ruta).label("total_venta_boleteria"),
             func.sum(v_ruta).label("total_venta_ruta"),
-            func.sum(ViajesRepository._clean_numeric(ViajesModel.boletos)).label("suma_boletos_totales"),
+            func.sum(ViajesRepository._passengers_expr()).label("suma_boletos_totales"),
             func.sum(asientos_limpios).label("suma_asientos"),
             func.count(ViajesModel.n_bus).label("total_vjs")
         )
@@ -311,7 +320,7 @@ class ViajesRepository:
         query = db.query(
             trayecto_label.label("trayecto"),
             ViajesModel.hora_salida.label("hora"),
-            func.sum(ViajesRepository._clean_numeric(ViajesModel.boletos)).label("boletos_totales"),
+            func.sum(ViajesRepository._passengers_expr()).label("boletos_totales"),
             func.sum(ViajesRepository._clean_numeric(ViajesModel.cant_asientos)).label("asientos_totales"),
             func.sum(ViajesRepository._clean_numeric(ViajesModel.venta)).label("ventas_totales"),
             func.sum(
@@ -363,7 +372,7 @@ class ViajesRepository:
             dyn_clasif.label("clasificacion"),
             func.sum(v_total - v_ruta).label("venta_boleteria"),
             func.sum(v_ruta).label("venta_ruta"),
-            func.sum(ViajesRepository._clean_numeric(ViajesModel.boletos)).label("boletos_totales"),
+            func.sum(ViajesRepository._passengers_expr()).label("boletos_totales"),
             func.sum(ViajesRepository._clean_numeric(ViajesModel.cant_asientos)).label("asientos_totales"),
             func.count(ViajesModel.n_bus).label("cantidad_viajes")
         ).group_by(dyn_clasif)
@@ -380,7 +389,7 @@ class ViajesRepository:
             ViajesModel.dia_semana,
             func.avg(v_total - v_ruta).label("venta_boleteria_avg"),
             func.avg(v_ruta).label("venta_ruta_avg"),
-            func.sum(ViajesRepository._clean_numeric(ViajesModel.boletos)).label("suma_boletos"),
+            func.sum(ViajesRepository._passengers_expr()).label("suma_boletos"),
             func.sum(ViajesRepository._clean_numeric(ViajesModel.cant_asientos)).label("suma_asientos"),
             func.count(ViajesModel.n_bus).label("cantidad_viajes")
         ).group_by(ViajesModel.dia_semana)
@@ -391,8 +400,8 @@ class ViajesRepository:
 
     @staticmethod
     def get_low_occupancy(db: Session, threshold: float, **f):
-        # Criterio Power BI: ocupacion = boletos / cant_asientos
-        pax = ViajesRepository._clean_numeric(ViajesModel.boletos)
+        # Criterio operativo: pasajeros totales / asientos.
+        pax = ViajesRepository._passengers_expr()
         seats = ViajesRepository._clean_numeric(ViajesModel.cant_asientos)
         
         # Evitar división por cero en el query
@@ -406,15 +415,7 @@ class ViajesRepository:
         
         # Formatear resultados para consistencia
         for row in results:
-            p = ViajesRepository._clean_numeric_val(row.boletos)
-            s = ViajesRepository._clean_numeric_val(row.cant_asientos)
-            if s > 0:
-                occ = (p / s) * 100
-                row.ocupacion = f"{round(occ, 2)}%"
-                row.ocupacion_decimal = round(occ / 100, 4)
-            else:
-                row.ocupacion = "0%"
-                row.ocupacion_decimal = 0
+            ViajesRepository._apply_occupancy(row)
         
         return results
 
@@ -448,15 +449,17 @@ class ViajesRepository:
         cond_query = ViajesRepository._apply_filters(cond_query, db, **f_no_cond)
         conductores = [r[0] for r in cond_query.all() if r[0]]
 
-        # Trayectos formateados como ORIGEN - DESTINO
-        trayectos_raw = query.with_entities(
-            func.upper(ViajesModel.origen), 
-            func.upper(ViajesModel.destino)
-        ).distinct().all()
-        
-        trayectos_list = sorted(list(set([
-            f"{t[0]} - {t[1]}" for t in trayectos_raw if t[0] and t[1]
-        ])))
+        trayectos_db = [
+            str(r[0]).strip()
+            for r in query.with_entities(ViajesModel.trayecto).distinct().all()
+            if r[0] and str(r[0]).strip()
+        ]
+        trayectos_fallback = [
+            f"{r[0]}-{r[1]}".upper()
+            for r in query.with_entities(ViajesModel.origen, ViajesModel.destino).distinct().all()
+            if r[0] and r[1]
+        ]
+        trayectos_list = sorted(list(set(trayectos_db or trayectos_fallback)))
 
         return {
             "dias_semana": sorted(dias_raw, key=lambda x: ViajesRepository._get_day_order(x)),
@@ -587,6 +590,7 @@ class ViajesRepository:
             END
         """
         v_venta_clean_sql = clean_numeric_sql(v_venta_text)
+        v_boletos_clean_sql = clean_numeric_sql("CAST(v.boletos AS text)")
         v_asientos_clean_sql = clean_numeric_sql("CAST(v.cant_asientos AS text)")
 
         params: Dict[str, Any] = {}
@@ -602,6 +606,7 @@ class ViajesRepository:
                   OR v.nombre NOT ILIKE '%VIAJE ESPECIAL%'
               )
               AND CAST(NULLIF({v_venta_clean_sql}, '') AS double precision) > 0
+              AND CAST(NULLIF({v_boletos_clean_sql}, '') AS double precision) > 0
               AND CAST(NULLIF({v_asientos_clean_sql}, '') AS double precision) > 0
             """
         ]
@@ -684,15 +689,18 @@ class ViajesRepository:
             trayecto_filters = []
             for idx, value in enumerate(trayectos):
                 key = f"trayecto_{idx}"
+                compact_key = f"trayecto_compact_{idx}"
                 t_clean = str(value).upper().strip()
                 params[key] = f"%{t_clean}%"
+                params[compact_key] = f"%{t_clean.replace(' - ', '-').replace(' -', '-').replace('- ', '-')}%"
                 trayecto_filters.append("""
                     (
                         UPPER(COALESCE(v.trayecto, CONCAT(COALESCE(v.origen, ''), '-', COALESCE(v.destino, '')), v.nombre)) ILIKE :{key}
+                        OR UPPER(COALESCE(v.trayecto, CONCAT(COALESCE(v.origen, ''), '-', COALESCE(v.destino, '')), v.nombre)) ILIKE :{compact_key}
                         OR v.origen ILIKE :{key}
                         OR v.destino ILIKE :{key}
                     )
-                """.format(key=key))
+                """.format(key=key, compact_key=compact_key))
             filters.append(f"AND ({' OR '.join(trayecto_filters)})")
 
         if conductor:
@@ -754,7 +762,7 @@ class ViajesRepository:
         v_ruta = ViajesRepository._clean_numeric(ViajesModel.ven_ruta)
         
         query = db.query(
-            func.sum(ViajesRepository._clean_numeric(ViajesModel.boletos)).label("total_boletos"),
+            func.sum(ViajesRepository._passengers_expr()).label("total_boletos"),
             func.sum(v_total - v_ruta).label("total_venta_boleteria"),
             func.sum(v_ruta).label("total_venta_ruta"),
             func.count(ViajesModel.n_bus).label("total_vjs")
@@ -810,17 +818,9 @@ class ViajesRepository:
         
         # Formatear el trayecto y la ocupación para consistencia
         for row in results:
-            if row.origen and row.destino:
+            if not row.trayecto and row.origen and row.destino:
                 row.trayecto = f"{row.origen}-{row.destino}".upper()
             
-            pax = ViajesRepository._clean_numeric_val(row.boletos)
-            seats = ViajesRepository._clean_numeric_val(row.cant_asientos)
-            if seats > 0:
-                occ = (pax / seats) * 100
-                row.ocupacion = f"{round(occ, 2)}%"
-                row.ocupacion_decimal = round(occ / 100, 4)
-            else:
-                row.ocupacion = "0%"
-                row.ocupacion_decimal = 0
+            ViajesRepository._apply_occupancy(row)
                 
         return results

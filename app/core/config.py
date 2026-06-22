@@ -31,4 +31,9 @@ class Settings:
     SECRET_KEY: str = os.getenv("SECRET_KEY", "clave_secreta_para_firmar_tokens")
     ALGORITHM: str = "HS256"
 
+    # GitHub Actions: token queda solo en backend. Formato:
+    # backend=owner/repo:workflow.yml:main,frontend=owner/repo:deploy.yml:main
+    GITHUB_ACTIONS_TOKEN: str | None = os.getenv("GITHUB_ACTIONS_TOKEN")
+    GITHUB_WORKFLOW_TARGETS: str = os.getenv("GITHUB_WORKFLOW_TARGETS", "")
+
 settings = Settings()
