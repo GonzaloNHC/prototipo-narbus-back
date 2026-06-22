@@ -218,7 +218,8 @@ def obtener_estadisticas_operaciones_rural(
             UPPER(TRIM(ruta)) as ruta,
             UPPER(TRIM(pasaje_agencia)) as agencia,
             UPPER(TRIM(origen)) as origen,
-            COALESCE(SUM(valor_venta_equivalente), 0) as ventas
+            COALESCE(SUM(valor_venta_equivalente), 0) as ventas,
+            COUNT(*) as boletos
         FROM raw.pasajes
         WHERE estado = 'VEN'
           AND fecha_venta >= CAST(:fecha_ini AS timestamp)
@@ -230,20 +231,16 @@ def obtener_estadisticas_operaciones_rural(
         ORDER BY ruta, ventas DESC
     """)
     matriz_rows = db.execute(matriz_query, params).fetchall()
-    matriz = [{"ruta": r.ruta, "agencia": r.agencia, "origen": r.origen, "ventas": float(r.ventas)} for r in matriz_rows]
+    matriz = [{"ruta": r.ruta, "agencia": r.agencia, "origen": r.origen, "ventas": float(r.ventas), "boletos": r.boletos} for r in matriz_rows]
 
     # Query 6: Catálogos únicos de Filtros
     catalogos_query = text("""
-        SELECT 
-            ARRAY_REMOVE(ARRAY_AGG(DISTINCT UPPER(TRIM(ruta))), NULL) as rutas,
-            ARRAY_REMOVE(ARRAY_AGG(DISTINCT UPPER(TRIM(pasaje_agencia))), NULL) as agencias,
-            ARRAY_REMOVE(ARRAY_AGG(DISTINCT UPPER(TRIM(origen))), NULL) as origenes
+        SELECT
+            ARRAY_REMOVE(ARRAY_AGG(DISTINCT UPPER(TRIM(ruta)) ORDER BY UPPER(TRIM(ruta))), NULL) as rutas,
+            ARRAY_REMOVE(ARRAY_AGG(DISTINCT UPPER(TRIM(pasaje_agencia)) ORDER BY UPPER(TRIM(pasaje_agencia))), NULL) as agencias,
+            ARRAY_REMOVE(ARRAY_AGG(DISTINCT UPPER(TRIM(origen)) ORDER BY UPPER(TRIM(origen))), NULL) as origenes
         FROM raw.pasajes
         WHERE estado = 'VEN'
-          AND fecha_venta >= CAST(:fecha_ini AS timestamp)
-          AND fecha_venta <= CAST(:fecha_fin AS timestamp) + interval '1 day' - interval '1 second'
-          AND (:hora_ini IS NULL OR TO_CHAR(fecha_venta, 'HH24:MI') >= :hora_ini)
-          AND (:hora_fin IS NULL OR TO_CHAR(fecha_venta, 'HH24:MI') <= :hora_fin)
           AND (:empresa IS NULL OR empresa = :empresa)
     """)
     cat_res = db.execute(catalogos_query, params).first()
