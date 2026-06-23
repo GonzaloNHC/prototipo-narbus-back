@@ -61,6 +61,10 @@ class ViajesRepository:
     def _apply_occupancy(row: ViajesModel) -> None:
         pax = ViajesRepository._total_passengers(row)
         seats = ViajesRepository._clean_numeric_val(row.cant_asientos)
+        if pax == 0 or seats == 0:
+            row.ocupacion = "0.00%"
+            row.ocupacion_decimal = 0.0
+            return
 
         occ = (pax / seats) * 100
         row.ocupacion = f"{round(occ, 2)}%"
