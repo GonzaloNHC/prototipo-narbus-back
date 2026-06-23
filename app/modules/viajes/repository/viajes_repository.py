@@ -164,12 +164,23 @@ class ViajesRepository:
             for t in trayectos:
                 t_clean = t.upper().strip()
                 t_compact = t_clean.replace(" - ", "-").replace(" -", "-").replace("- ", "-")
-                trayecto_filters.append(or_(
-                    hybrid_trayecto.ilike(f"%{t_clean}%"),
-                    hybrid_trayecto.ilike(f"%{t_compact}%"),
-                    ViajesModel.origen.ilike(f"%{t_clean}%"),
-                    ViajesModel.destino.ilike(f"%{t_clean}%")
-                ))
+                
+                parts = [p.strip() for p in t_clean.split("-") if p.strip()]
+                if len(parts) == 2:
+                    p1, p2 = parts[0], parts[1]
+                    conds = [
+                        and_(func.upper(ViajesModel.origen).ilike(f"%{p1}%"), func.upper(ViajesModel.destino).ilike(f"%{p2}%")),
+                        hybrid_trayecto.ilike(f"%{t_clean}%"),
+                        hybrid_trayecto.ilike(f"%{t_compact}%")
+                    ]
+                else:
+                    conds = [
+                        hybrid_trayecto.ilike(f"%{t_clean}%"),
+                        hybrid_trayecto.ilike(f"%{t_compact}%"),
+                        func.upper(ViajesModel.origen).ilike(f"%{t_clean}%"),
+                        func.upper(ViajesModel.destino).ilike(f"%{t_clean}%")
+                    ]
+                trayecto_filters.append(or_(*conds))
             if trayecto_filters:
                 query = query.filter(or_(*trayecto_filters))
 
@@ -449,17 +460,12 @@ class ViajesRepository:
         cond_query = ViajesRepository._apply_filters(cond_query, db, **f_no_cond)
         conductores = [r[0] for r in cond_query.all() if r[0]]
 
-        trayectos_db = [
-            str(r[0]).strip()
-            for r in query.with_entities(ViajesModel.trayecto).distinct().all()
-            if r[0] and str(r[0]).strip()
-        ]
-        trayectos_fallback = [
-            f"{r[0]}-{r[1]}".upper()
+        trayectos_list = [
+            f"{r[0]} - {r[1]}".upper()
             for r in query.with_entities(ViajesModel.origen, ViajesModel.destino).distinct().all()
             if r[0] and r[1]
         ]
-        trayectos_list = sorted(list(set(trayectos_db or trayectos_fallback)))
+        trayectos_list = sorted(list(set(trayectos_list)))
 
         return {
             "dias_semana": sorted(dias_raw, key=lambda x: ViajesRepository._get_day_order(x)),
@@ -688,19 +694,41 @@ class ViajesRepository:
             trayectos = trayecto if isinstance(trayecto, list) else [trayecto]
             trayecto_filters = []
             for idx, value in enumerate(trayectos):
-                key = f"trayecto_{idx}"
-                compact_key = f"trayecto_compact_{idx}"
                 t_clean = str(value).upper().strip()
-                params[key] = f"%{t_clean}%"
-                params[compact_key] = f"%{t_clean.replace(' - ', '-').replace(' -', '-').replace('- ', '-')}%"
-                trayecto_filters.append("""
-                    (
-                        UPPER(COALESCE(v.trayecto, CONCAT(COALESCE(v.origen, ''), '-', COALESCE(v.destino, '')), v.nombre)) ILIKE :{key}
-                        OR UPPER(COALESCE(v.trayecto, CONCAT(COALESCE(v.origen, ''), '-', COALESCE(v.destino, '')), v.nombre)) ILIKE :{compact_key}
-                        OR v.origen ILIKE :{key}
-                        OR v.destino ILIKE :{key}
-                    )
-                """.format(key=key, compact_key=compact_key))
+                parts = [p.strip() for p in t_clean.split("-") if p.strip()]
+                
+                if len(parts) == 2:
+                    p1_key = f"t_p1_{idx}"
+                    p2_key = f"t_p2_{idx}"
+                    params[p1_key] = f"%{parts[0]}%"
+                    params[p2_key] = f"%{parts[1]}%"
+                    
+                    key = f"trayecto_{idx}"
+                    compact_key = f"trayecto_compact_{idx}"
+                    params[key] = f"%{t_clean}%"
+                    params[compact_key] = f"%{t_clean.replace(' - ', '-').replace(' -', '-').replace('- ', '-')}%"
+                    
+                    trayecto_filters.append(f"""
+                        (
+                            (v.origen ILIKE :{p1_key} AND v.destino ILIKE :{p2_key})
+                            OR UPPER(COALESCE(v.trayecto, CONCAT(COALESCE(v.origen, ''), '-', COALESCE(v.destino, '')), v.nombre)) ILIKE :{key}
+                            OR UPPER(COALESCE(v.trayecto, CONCAT(COALESCE(v.origen, ''), '-', COALESCE(v.destino, '')), v.nombre)) ILIKE :{compact_key}
+                        )
+                    """)
+                else:
+                    key = f"trayecto_{idx}"
+                    compact_key = f"trayecto_compact_{idx}"
+                    params[key] = f"%{t_clean}%"
+                    params[compact_key] = f"%{t_clean.replace(' - ', '-').replace(' -', '-').replace('- ', '-')}%"
+                    
+                    trayecto_filters.append(f"""
+                        (
+                            UPPER(COALESCE(v.trayecto, CONCAT(COALESCE(v.origen, ''), '-', COALESCE(v.destino, '')), v.nombre)) ILIKE :{key}
+                            OR UPPER(COALESCE(v.trayecto, CONCAT(COALESCE(v.origen, ''), '-', COALESCE(v.destino, '')), v.nombre)) ILIKE :{compact_key}
+                            OR v.origen ILIKE :{key}
+                            OR v.destino ILIKE :{key}
+                        )
+                    """)
             filters.append(f"AND ({' OR '.join(trayecto_filters)})")
 
         if conductor:
