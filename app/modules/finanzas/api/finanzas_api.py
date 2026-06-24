@@ -159,3 +159,15 @@ async def import_excel(
     except Exception as e:
         print(f"Error en importación: {str(e)}")
         raise HTTPException(status_code=500, detail=f"Error procesando el archivo: {str(e)}")
+
+@router.get("/cajas-raw", response_model=List[Dict[str, Any]])
+def get_raw_cajas(
+    fecha_inicio: date,
+    fecha_fin: date,
+    db: Session = Depends(get_db)
+):
+    """
+    Obtiene los registros de la tabla raw.cajas dentro de un rango de fechas.
+    """
+    repo = FinanzasRepository(db)
+    return repo.get_raw_cajas(fecha_inicio, fecha_fin)

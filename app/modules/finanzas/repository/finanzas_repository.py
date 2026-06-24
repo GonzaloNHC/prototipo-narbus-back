@@ -412,3 +412,31 @@ class FinanzasRepository:
             self.db.commit()
             
         return len(objects)
+
+    def get_raw_cajas(self, fecha_inicio: date, fecha_fin: date) -> List[dict]:
+        sql = """
+            SELECT 
+                idcajaglobal, idcaja, nombreagencia, rut, nombre, 
+                fechainicio, fechafin, efectivo, tarjeta, ingresos, egresos, total, 
+                n_deposito, deposito_banco_estado, deposito_usuario, tiene_recaudacion,
+                _cargado_en, _fecha_req
+            FROM raw.cajas
+            WHERE fechainicio::date >= :fecha_inicio 
+              AND fechafin::date <= :fecha_fin
+            ORDER BY fechafin DESC
+        """
+        rows = self.db.execute(text(sql), {
+            "fecha_inicio": fecha_inicio,
+            "fecha_fin": fecha_fin
+        }).mappings().all()
+        
+        return [self._serialize_caja_row(dict(row)) for row in rows]
+
+    def _serialize_caja_row(self, row: Dict[str, Any]) -> Dict[str, Any]:
+        from decimal import Decimal
+        return {
+            key: (val.isoformat() if isinstance(val, (date, datetime))
+                  else float(val) if isinstance(val, Decimal)
+                  else val)
+            for key, val in row.items()
+        }
