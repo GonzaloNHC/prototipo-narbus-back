@@ -419,9 +419,9 @@ class FinanzasRepository:
                 idcajaglobal, idcaja, nombreagencia, rut, nombre, 
                 fechainicio, fechafin, efectivo, tarjeta, ingresos, egresos, total, 
                 n_deposito, deposito_banco_estado, deposito_usuario, tiene_recaudacion,
-                _cargado_en, _fecha_req
+                cargado_en, fecha_req
             FROM raw.cajas
-            WHERE fechainicio::date >= :fecha_inicio 
+            WHERE fechafin::date >= :fecha_inicio 
               AND fechafin::date <= :fecha_fin
             ORDER BY fechafin DESC
         """
