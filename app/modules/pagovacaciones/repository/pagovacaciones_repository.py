@@ -149,6 +149,215 @@ class PagovacacionesRepository:
             "rows": [self._serialize_row(dict(row)) for row in rows],
         }
 
+    def create_vacation_payment(self, data: Dict[str, Any]) -> Dict[str, Any]:
+        required = ["employee_id", "registration_date", "vacation_year", "payment_date", "days_paid", "payment_amount"]
+        missing = [field for field in required if data.get(field) in (None, "")]
+        if missing:
+            raise ValueError(f"Campos requeridos faltantes: {', '.join(missing)}")
+
+        result = self.db.execute(
+            text(
+                """
+                INSERT INTO vacation_payments
+                    (employee_id, registration_date, vacation_year, payment_date,
+                     days_paid, payment_amount, details, created_by)
+                VALUES
+                    (:employee_id, :registration_date, :vacation_year, :payment_date,
+                     :days_paid, :payment_amount, :details, :created_by)
+                """
+            ),
+            {
+                "employee_id": data["employee_id"],
+                "registration_date": data["registration_date"],
+                "vacation_year": data["vacation_year"],
+                "payment_date": data["payment_date"],
+                "days_paid": data["days_paid"],
+                "payment_amount": data["payment_amount"],
+                "details": data.get("details"),
+                "created_by": data.get("created_by"),
+            },
+        )
+        self.db.commit()
+        row_id = result.lastrowid
+        row = self.db.execute(
+            text("SELECT * FROM vacation_payments WHERE id = :id"),
+            {"id": row_id},
+        ).mappings().one()
+        return self._serialize_row(dict(row))
+
+    def update_vacation_payment(self, payment_id: int, data: Dict[str, Any]) -> Dict[str, Any]:
+        required = ["employee_id", "registration_date", "vacation_year", "payment_date", "days_paid", "payment_amount"]
+        missing = [field for field in required if data.get(field) in (None, "")]
+        if missing:
+            raise ValueError(f"Campos requeridos faltantes: {', '.join(missing)}")
+
+        result = self.db.execute(
+            text(
+                """
+                UPDATE vacation_payments
+                SET employee_id = :employee_id,
+                    registration_date = :registration_date,
+                    vacation_year = :vacation_year,
+                    payment_date = :payment_date,
+                    days_paid = :days_paid,
+                    payment_amount = :payment_amount,
+                    details = :details,
+                    created_by = :created_by
+                WHERE id = :id
+                """
+            ),
+            {
+                "id": payment_id,
+                "employee_id": data["employee_id"],
+                "registration_date": data["registration_date"],
+                "vacation_year": data["vacation_year"],
+                "payment_date": data["payment_date"],
+                "days_paid": data["days_paid"],
+                "payment_amount": data["payment_amount"],
+                "details": data.get("details"),
+                "created_by": data.get("created_by"),
+            },
+        )
+        if result.rowcount == 0:
+            self.db.rollback()
+            raise ValueError("Registro de vacaciones no encontrado")
+        self.db.commit()
+        row = self.db.execute(
+            text("SELECT * FROM vacation_payments WHERE id = :id"),
+            {"id": payment_id},
+        ).mappings().one()
+        return self._serialize_row(dict(row))
+
+    def delete_vacation_payment(self, payment_id: int) -> Dict[str, Any]:
+        result = self.db.execute(
+            text("DELETE FROM vacation_payments WHERE id = :id"),
+            {"id": payment_id},
+        )
+        if result.rowcount == 0:
+            self.db.rollback()
+            raise ValueError("Registro de vacaciones no encontrado")
+        self.db.commit()
+        return {"deleted": True, "id": payment_id}
+
+    def import_employees(self, rows: List[Dict[str, Any]]) -> Dict[str, Any]:
+        columns = {column["name"] for column in self.list_columns("employees")}
+        required_columns = {"first_name", "last_name", "rut", "position", "hire_date"}
+        missing_columns = required_columns - columns
+        if missing_columns:
+            raise ValueError(f"Columnas faltantes en employees: {', '.join(sorted(missing_columns))}")
+
+        imported = 0
+        updated = 0
+        skipped: List[Dict[str, Any]] = []
+
+        for index, source in enumerate(rows, start=2):
+            normalized = self._normalize_employee_import_row(source)
+            missing = [field for field in ("first_name", "last_name", "rut") if not normalized.get(field)]
+            if missing:
+                skipped.append({"row": index, "reason": f"Campos faltantes: {', '.join(missing)}"})
+                continue
+
+            existing_id = self.db.execute(
+                text("SELECT id FROM employees WHERE rut = :rut LIMIT 1"),
+                {"rut": normalized["rut"]},
+            ).scalar()
+
+            payload = {
+                "first_name": normalized["first_name"],
+                "last_name": normalized["last_name"],
+                "rut": normalized["rut"],
+                "position": normalized.get("position") or "",
+                "hire_date": normalized.get("hire_date") or None,
+            }
+
+            if existing_id:
+                self.db.execute(
+                    text(
+                        """
+                        UPDATE employees
+                        SET first_name = :first_name,
+                            last_name = :last_name,
+                            position = :position,
+                            hire_date = :hire_date
+                        WHERE id = :id
+                        """
+                    ),
+                    {**payload, "id": existing_id},
+                )
+                updated += 1
+            else:
+                self.db.execute(
+                    text(
+                        """
+                        INSERT INTO employees
+                            (first_name, last_name, rut, position, hire_date, is_active)
+                        VALUES
+                            (:first_name, :last_name, :rut, :position, :hire_date, 1)
+                        """
+                    ),
+                    payload,
+                )
+                imported += 1
+
+        self.db.commit()
+        return {
+            "imported": imported,
+            "updated": updated,
+            "skipped": skipped,
+            "total_received": len(rows),
+        }
+
+    def _normalize_employee_import_row(self, row: Dict[str, Any]) -> Dict[str, Any]:
+        def pick(*names: str) -> Any:
+            normalized_keys = {self._normalize_header(key): value for key, value in row.items()}
+            for name in names:
+                key = self._normalize_header(name)
+                if normalized_keys.get(key) not in (None, ""):
+                    return normalized_keys[key]
+            return None
+
+        return {
+            "first_name": self._clean_text(pick("nombre", "first_name", "nombres")),
+            "last_name": self._clean_text(pick("apellido", "last_name", "apellidos")),
+            "rut": self._clean_text(pick("rut", "run")),
+            "position": self._clean_text(pick("cargo", "position")),
+            "hire_date": self._normalize_date(pick("fecha ingreso", "fecha_ingreso", "hire_date", "fecha contratacion")),
+        }
+
+    def _normalize_header(self, value: Any) -> str:
+        text_value = str(value or "").strip().lower()
+        replacements = {
+            "á": "a",
+            "é": "e",
+            "í": "i",
+            "ó": "o",
+            "ú": "u",
+            "ñ": "n",
+        }
+        for source, target in replacements.items():
+            text_value = text_value.replace(source, target)
+        return text_value.replace("_", " ")
+
+    def _clean_text(self, value: Any) -> str:
+        if value is None:
+            return ""
+        return str(value).strip()
+
+    def _normalize_date(self, value: Any) -> Optional[str]:
+        if value in (None, ""):
+            return None
+        if isinstance(value, datetime):
+            return value.date().isoformat()
+        if isinstance(value, date):
+            return value.isoformat()
+        text_value = str(value).strip()
+        for fmt in ("%Y-%m-%d", "%d-%m-%Y", "%d/%m/%Y", "%Y/%m/%d"):
+            try:
+                return datetime.strptime(text_value, fmt).date().isoformat()
+            except ValueError:
+                continue
+        return text_value
+
     def _ensure_allowed_table(self, table_name: str) -> None:
         if table_name not in self.ALLOWED_TABLES:
             allowed = ", ".join(sorted(self.ALLOWED_TABLES))
