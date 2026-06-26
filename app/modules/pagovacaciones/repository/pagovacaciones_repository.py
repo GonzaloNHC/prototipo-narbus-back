@@ -115,9 +115,11 @@ class PagovacacionesRepository:
         where_sql = f" WHERE {' AND '.join(where_parts)}" if where_parts else ""
 
         if order_by:
-            if order_by not in columns:
-                raise ValueError(f"La columna '{order_by}' no existe en {table_name}")
-            order_sql = f" ORDER BY `{order_by}`"
+            is_desc = order_by.upper().endswith(" DESC")
+            col_name = order_by[:-5].strip() if is_desc else order_by
+            if col_name not in columns:
+                raise ValueError(f"La columna '{col_name}' no existe en {table_name}")
+            order_sql = f" ORDER BY `{col_name}` {'DESC' if is_desc else 'ASC'}"
         elif "id" in columns:
             order_sql = " ORDER BY `id`"
         else:
