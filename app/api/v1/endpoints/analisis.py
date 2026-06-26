@@ -234,16 +234,9 @@ def obtener_estadisticas_operaciones_rural(
     matriz = [{"ruta": r.ruta, "agencia": r.agencia, "origen": r.origen, "ventas": float(r.ventas), "boletos": r.boletos} for r in matriz_rows]
 
     # Query 6: Catálogos únicos de Filtros
-    catalogos_query = text("""
-        SELECT
-            ARRAY_REMOVE(ARRAY_AGG(DISTINCT UPPER(TRIM(ruta)) ORDER BY UPPER(TRIM(ruta))), NULL) as rutas,
-            ARRAY_REMOVE(ARRAY_AGG(DISTINCT UPPER(TRIM(pasaje_agencia)) ORDER BY UPPER(TRIM(pasaje_agencia))), NULL) as agencias,
-            ARRAY_REMOVE(ARRAY_AGG(DISTINCT UPPER(TRIM(origen)) ORDER BY UPPER(TRIM(origen))), NULL) as origenes
-        FROM raw.pasajes
-        WHERE estado = 'VEN'
-          AND (:empresa IS NULL OR empresa = :empresa)
-    """)
-    cat_res = db.execute(catalogos_query, params).first()
+    rutas_catalogo = sorted({r["ruta"] for r in matriz if r.get("ruta")})
+    agencias_catalogo = sorted({r["agencia"] for r in matriz if r.get("agencia")})
+    origenes_catalogo = sorted({r["origen"] for r in matriz if r.get("origen")})
 
     return {
         "kpis": {
@@ -255,8 +248,8 @@ def obtener_estadisticas_operaciones_rural(
         "jornadas": jornadas,
         "matriz_ruta_agencia": matriz,
         "catalogos": {
-            "rutas": cat_res.rutas or [],
-            "agencias": cat_res.agencias or [],
-            "origenes": cat_res.origenes or []
+            "rutas": rutas_catalogo,
+            "agencias": agencias_catalogo,
+            "origenes": origenes_catalogo
         }
     }

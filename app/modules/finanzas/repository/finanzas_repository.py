@@ -414,16 +414,19 @@ class FinanzasRepository:
         return len(objects)
 
     def get_raw_cajas(self, fecha_inicio: date, fecha_fin: date) -> List[dict]:
+        # DISTINCT ON (idcajaglobal) garantiza que cada caja aparezca una sola vez,
+        # tomando el registro más reciente según _cargado_en en caso de duplicados en raw.cajas.
+        # El filtro y orden son por fechafin (fecha de cierre de caja).
         sql = """
-            SELECT 
-                idcajaglobal, idcaja, nombreagencia, rut, nombre, 
-                fechainicio, fechafin, efectivo, tarjeta, ingresos, egresos, total, 
+            SELECT DISTINCT ON (idcajaglobal)
+                idcajaglobal, idcaja, nombreagencia, rut, nombre,
+                fechainicio, fechafin, efectivo, tarjeta, ingresos, egresos, total,
                 n_deposito, deposito_banco_estado, deposito_usuario, tiene_recaudacion,
-                cargado_en, fecha_req
+                _cargado_en AS cargado_en, _fecha_req AS fecha_req
             FROM raw.cajas
-            WHERE fechafin::date >= :fecha_inicio 
+            WHERE fechafin::date >= :fecha_inicio
               AND fechafin::date <= :fecha_fin
-            ORDER BY fechafin DESC
+            ORDER BY idcajaglobal, _cargado_en DESC
         """
         rows = self.db.execute(text(sql), {
             "fecha_inicio": fecha_inicio,
