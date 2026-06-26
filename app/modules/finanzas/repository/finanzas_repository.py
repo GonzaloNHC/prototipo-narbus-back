@@ -415,18 +415,29 @@ class FinanzasRepository:
 
     def get_raw_cajas(self, fecha_inicio: date, fecha_fin: date) -> List[dict]:
         # DISTINCT ON (idcajaglobal) garantiza que cada caja aparezca una sola vez,
-        # tomando el registro más reciente según _cargado_en en caso de duplicados en raw.cajas.
+        # tomando el registro más reciente según cargado_en en caso de duplicados en raw.cajas.
         # El filtro y orden son por fechafin (fecha de cierre de caja).
-        sql = """
+        # Detectamos de manera dinámica si las columnas de auditoría tienen o no guion bajo.
+        inspector = inspect(self.db.bind)
+        columns = [c["name"] for c in inspector.get_columns("cajas", schema="raw")]
+        
+        cargado_column = "_cargado_en" if "_cargado_en" in columns else "cargado_en" if "cargado_en" in columns else None
+        fecha_req_column = "_fecha_req" if "_fecha_req" in columns else "fecha_req" if "fecha_req" in columns else None
+        
+        cargado_select = f"{cargado_column} AS cargado_en" if cargado_column else "NULL::timestamp AS cargado_en"
+        cargado_order = f", {cargado_column} DESC" if cargado_column else ""
+        fecha_req_select = f"{fecha_req_column} AS fecha_req" if fecha_req_column else "NULL::date AS fecha_req"
+        
+        sql = f"""
             SELECT DISTINCT ON (idcajaglobal)
                 idcajaglobal, idcaja, nombreagencia, rut, nombre,
                 fechainicio, fechafin, efectivo, tarjeta, ingresos, egresos, total,
                 n_deposito, deposito_banco_estado, deposito_usuario, tiene_recaudacion,
-                _cargado_en AS cargado_en, _fecha_req AS fecha_req
+                {cargado_select}, {fecha_req_select}
             FROM raw.cajas
             WHERE fechafin::date >= :fecha_inicio
               AND fechafin::date <= :fecha_fin
-            ORDER BY idcajaglobal, _cargado_en DESC
+            ORDER BY idcajaglobal {cargado_order}
         """
         rows = self.db.execute(text(sql), {
             "fecha_inicio": fecha_inicio,
