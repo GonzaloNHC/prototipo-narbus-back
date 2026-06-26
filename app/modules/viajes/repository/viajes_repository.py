@@ -59,6 +59,12 @@ class ViajesRepository:
 
     @staticmethod
     def _apply_occupancy(row: ViajesModel) -> None:
+        # Formatear el trayecto con origen - destino si existen para consistencia
+        if row.origen and row.destino:
+            row.trayecto = f"{row.origen} - {row.destino}".upper()
+        elif not row.trayecto:
+            row.trayecto = (row.nombre or "RUTA DESCONOCIDA").upper()
+
         pax = ViajesRepository._total_passengers(row)
         seats = ViajesRepository._clean_numeric_val(row.cant_asientos)
         if pax == 0 or seats == 0:
@@ -244,9 +250,6 @@ class ViajesRepository:
             data = []
             for row in results:
                 row.nombre_conductor = None
-                # Mantener el trayecto real de la BD; solo usar origen-destino si viene vacio.
-                if not row.trayecto and row.origen and row.destino:
-                    row.trayecto = f"{row.origen}-{row.destino}".upper()
                 
                 # Asignación dinámica de clasificación en Python
                 if not row.clasificacion or row.clasificacion == "":
@@ -278,9 +281,6 @@ class ViajesRepository:
         data = []
         for row, nom_c in results:
             row.nombre_conductor = nom_c
-            # Mantener el trayecto real de la BD; solo usar origen-destino si viene vacio.
-            if not row.trayecto and row.origen and row.destino:
-                row.trayecto = f"{row.origen}-{row.destino}".upper()
             
             # Asignación dinámica de clasificación en Python
             if not row.clasificacion or row.clasificacion == "":
@@ -319,22 +319,28 @@ class ViajesRepository:
 
     @staticmethod
     def get_route_performance(db: Session, **f):
-        # Lógica Híbrida Robusta: No descartamos nada, si no hay nombre usamos genéricos
+        # Priorizar "origen - destino" si existen para consistencia con los catálogos y evitar confusión de dirección
         trayecto_label = func.upper(
-            func.coalesce(
-                ViajesModel.trayecto, 
-                func.concat(func.coalesce(ViajesModel.origen, 'S.O'), '-', func.coalesce(ViajesModel.destino, 'S.D')),
-                ViajesModel.nombre,
-                cast("RUTA DESCONOCIDA", String)
+            case(
+                (
+                    and_(
+                        ViajesModel.origen.isnot(None),
+                        ViajesModel.origen != '',
+                        ViajesModel.destino.isnot(None),
+                        ViajesModel.destino != ''
+                    ),
+                    func.concat(ViajesModel.origen, ' - ', ViajesModel.destino)
+                ),
+                else_=func.coalesce(
+                    ViajesModel.trayecto,
+                    ViajesModel.nombre,
+                    cast("RUTA DESCONOCIDA", String)
+                )
             )
         )
 
-        # Normalizamos la hora para agrupar (HH:MM)
-        hora_norm = func.substr(func.lpad(cast(ViajesModel.hora_salida, String), 8, '0'), 1, 5)
-
         query = db.query(
             trayecto_label.label("trayecto"),
-            ViajesModel.hora_salida.label("hora"),
             func.sum(ViajesRepository._passengers_expr()).label("boletos_totales"),
             func.sum(ViajesRepository._clean_numeric(ViajesModel.cant_asientos)).label("asientos_totales"),
             func.sum(ViajesRepository._clean_numeric(ViajesModel.venta)).label("ventas_totales"),
@@ -344,7 +350,7 @@ class ViajesRepository:
             ).label("boletos_oficina"),
             func.sum(ViajesRepository._clean_numeric(ViajesModel.bol_ruta)).label("boletos_ruta"),
             func.count(ViajesModel.n_bus).label("cantidad_viajes")
-        ).group_by(trayecto_label, ViajesModel.hora_salida)
+        ).group_by(trayecto_label)
         
         query = ViajesRepository._apply_filters(query, db, **f)
         return query.all()
@@ -354,12 +360,23 @@ class ViajesRepository:
         v_total = ViajesRepository._clean_numeric(ViajesModel.venta)
         v_ruta = ViajesRepository._clean_numeric(ViajesModel.ven_ruta)
         
-        # Agrupamos directamente por la misma lógica híbrida
+        # Agrupamos directamente por la misma lógica híbrida que prioriza origen - destino
         trayecto_label = func.upper(
-            func.coalesce(
-                ViajesModel.trayecto, 
-                func.concat(func.coalesce(ViajesModel.origen, ''), '-', func.coalesce(ViajesModel.destino, '')),
-                ViajesModel.nombre
+            case(
+                (
+                    and_(
+                        ViajesModel.origen.isnot(None),
+                        ViajesModel.origen != '',
+                        ViajesModel.destino.isnot(None),
+                        ViajesModel.destino != ''
+                    ),
+                    func.concat(ViajesModel.origen, ' - ', ViajesModel.destino)
+                ),
+                else_=func.coalesce(
+                    ViajesModel.trayecto,
+                    ViajesModel.nombre,
+                    cast("RUTA DESCONOCIDA", String)
+                )
             )
         )
 
@@ -437,20 +454,37 @@ class ViajesRepository:
     @staticmethod
     def get_dynamic_catalogs(db: Session, **f):
         from app.modules.common.repository.common_repository import CommonRepository
-        query = db.query(ViajesModel)
-        query = ViajesRepository._apply_filters(query, db, **f)
+        
+        # Helper to create filtered queries excluding specific self-filtering parameter
+        def get_filtered_query(exclude_key=None):
+            q = db.query(ViajesModel)
+            params = {k: v for k, v in f.items() if k != exclude_key}
+            return ViajesRepository._apply_filters(q, db, **params)
 
-        dias_raw = [r[0] for r in query.with_entities(ViajesModel.dia_semana).distinct().all() if r[0]]
+        # Base filter using all active parameters (useful for dias, clasificaciones, fechas)
+        base_query = get_filtered_query()
+
+        dias_raw = [r[0] for r in base_query.with_entities(ViajesModel.dia_semana).distinct().all() if r[0]]
         dyn_clasif = ViajesRepository._get_dynamic_clasificacion()
-        clasifics = [r[0] for r in query.with_entities(dyn_clasif).distinct().all() if r[0]]
-        rutas_raw = sorted(list(set([r[0] for r in query.with_entities(ViajesModel.nombre).distinct().all() if r[0]])))
-        buses = sorted(list(set([r[0] for r in query.with_entities(ViajesModel.n_bus).distinct().all() if r[0]])))
-        fechas_raw = [r[0] for r in query.with_entities(ViajesModel.fecha_salida).distinct().all() if r[0]]
+        clasifics = [r[0] for r in base_query.with_entities(dyn_clasif).distinct().all() if r[0]]
+        fechas_raw = [r[0] for r in base_query.with_entities(ViajesModel.fecha_salida).distinct().all() if r[0]]
+
+        # Exclude 'ruta' (displayed as Trayecto) from its own catalog
+        rutas_query = get_filtered_query('ruta')
+        rutas_raw = sorted(list(set([r[0] for r in rutas_query.with_entities(ViajesModel.nombre).distinct().all() if r[0]])))
+
+        # Exclude 'n_bus' (displayed as Bus) from its own catalog
+        buses_query = get_filtered_query('n_bus')
+        buses = sorted(list(set([r[0] for r in buses_query.with_entities(ViajesModel.n_bus).distinct().all() if r[0]])))
+
+        # Exclude 'hora_salida' (displayed as Hora) from its own catalog
+        horas_query = get_filtered_query('hora_salida')
         horas = [
             r[0].strftime("%H:%M") if hasattr(r[0], 'strftime') else str(r[0])
-            for r in query.with_entities(ViajesModel.hora_salida).distinct().all() if r[0]
+            for r in horas_query.with_entities(ViajesModel.hora_salida).distinct().all() if r[0]
         ]
         
+        # Exclude 'conductor' from its own catalog
         f_no_cond = {k: v for k, v in f.items() if k != "conductor"}
         cond_query = db.query(
             func.concat(ConductoresModel.nombre, ' ', ConductoresModel.apellido).distinct()
@@ -464,9 +498,11 @@ class ViajesRepository:
         cond_query = ViajesRepository._apply_filters(cond_query, db, **f_no_cond)
         conductores = [r[0] for r in cond_query.all() if r[0]]
 
+        # Exclude 'trayecto' (displayed as Ruta) from its own catalog
+        trayectos_query = get_filtered_query('trayecto')
         trayectos_list = [
             f"{r[0]} - {r[1]}".upper()
-            for r in query.with_entities(ViajesModel.origen, ViajesModel.destino).distinct().all()
+            for r in trayectos_query.with_entities(ViajesModel.origen, ViajesModel.destino).distinct().all()
             if r[0] and r[1]
         ]
         trayectos_list = sorted(list(set(trayectos_list)))
@@ -850,9 +886,6 @@ class ViajesRepository:
         
         # Formatear el trayecto y la ocupación para consistencia
         for row in results:
-            if not row.trayecto and row.origen and row.destino:
-                row.trayecto = f"{row.origen}-{row.destino}".upper()
-            
             ViajesRepository._apply_occupancy(row)
                 
         return results

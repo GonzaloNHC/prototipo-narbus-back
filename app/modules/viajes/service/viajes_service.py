@@ -52,7 +52,7 @@ class ViajesService:
         results = ViajesRepository.get_route_performance(db, **f)
         return [
             RoutePerformance(
-                trayecto=f"{r.trayecto} {r.hora}" if r.hora else r.trayecto, 
+                trayecto=r.trayecto, 
                 ocupacion_promedio=ViajesService._calculate_occupancy(r.boletos_totales or 0, r.asientos_totales or 0), 
                 ventas_totales=r.ventas_totales or 0, 
                 boletos_totales=int(r.boletos_totales or 0), 
