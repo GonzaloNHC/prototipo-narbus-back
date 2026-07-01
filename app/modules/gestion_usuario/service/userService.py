@@ -20,7 +20,8 @@ class UserService:
 
     @staticmethod
     async def register_user(db: AsyncSession, nombre: str, correo: str, password: str, rol: str = "2", edad: int = None):
-        user = await UserRepository.get_by_email(db, correo)
+        normalized_email = (correo or "").strip().lower()
+        user = await UserRepository.get_by_email(db, normalized_email)
         if user:
             raise ValueError("El usuario ya existe")
 
@@ -31,7 +32,7 @@ class UserService:
 
         new_user = UsuarioModel(
             nombre=nombre,
-            correo=correo,
+            correo=normalized_email,
             contraseña=hashed,
             rol=role_value,
             descripcion=descripcion,
@@ -88,10 +89,11 @@ class UserService:
             user.nombre = data.nombre
 
         if data.correo is not None:
-            existing_user = await UserRepository.get_by_email(db, data.correo)
+            normalized_email = data.correo.strip().lower()
+            existing_user = await UserRepository.get_by_email(db, normalized_email)
             if existing_user and existing_user.id != user.id:
                 raise ValueError("El email ya está registrado por otro usuario")
-            user.correo = data.correo
+            user.correo = normalized_email
 
         if data.rol is not None:
             from app.modules.gestion_usuario.models.rol import Role
