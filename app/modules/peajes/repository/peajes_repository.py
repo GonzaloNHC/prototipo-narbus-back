@@ -1,5 +1,8 @@
 from sqlalchemy.orm import Session, joinedload
 from sqlalchemy import func, extract, desc, text, cast, String
+from datetime import datetime
+from typing import Any, Dict, List
+import json
 from app.modules.peajes.models.peajes_models import PeajeRegistro, PeajeRegistro2, Peaje, TSC, RazonSocial
 from app.modules.viajes.models.entidades_model import BusesModel
 
@@ -7,6 +10,205 @@ EXCLUDED_PEAJE = "Sitio Web (nombre_peaje)"
 EXCLUDED_BUS = "1018"
 
 class PeajesRepository:
+    @staticmethod
+    def check_file_exists(db: Session, filename: str) -> bool:
+        result = db.execute(
+            text('SELECT 1 FROM raw."peajes_ruta_maipo" WHERE archivo = :filename LIMIT 1'),
+            {"filename": filename}
+        ).first()
+        return result is not None
+
+    @staticmethod
+    def insert_ruta_maipo_transitos(db: Session, filename: str, rows: List[Dict[str, Any]]) -> int:
+        if not rows:
+            return 0
+
+        # Determine origin based on filename
+        origen = "RutaSur" if "transitos_" in filename.lower() else "Ruta del Maipo"
+
+        # Pass 1: Parse and prepare all row data, collect dates
+        parsed_items = []
+        valid_dates = []
+
+        for index, row in enumerate(rows, start=1):
+            def find_val(candidates):
+                for k, v in row.items():
+                    k_clean = str(k).strip().lower().replace("_", "").replace(" ", "")
+                    for cand in candidates:
+                        if cand.lower().replace("_", "").replace(" ", "") == k_clean:
+                            return v
+                return None
+
+            patente = find_val(["patente", "patent", "vehiculo", "vehículo", "placa"])
+            fecha_val = find_val(["fecha", "date", "dia", "día", "fechatransito", "fechatránsito", "fechahora", "timestamp", "datetime"])
+            hora_val = find_val(["hora", "time", "horatransito", "horatránsito", "fechahora", "timestamp", "datetime"])
+            punto_cob = find_val(["plaza", "punto_cob", "punto_cobro", "peaje", "estacion", "estación", "punto", "nombrepeaje", "plazapeaje"])
+            categoria = find_val(["tipovehiculo", "categoriadescripcion", "categoria", "categoría", "tipo", "clase", "categoriavehiculo"])
+            monto_val = find_val(["monto", "valor", "tarifa", "costo", "precio", "montototal", "montodebito", "valorneto", "total"])
+            nro_documento = find_val(["numerocomprobantefiscal", "nrodocumento", "numerodocumento", "ndocumento", "folio", "documento", "boleta", "factura", "ndoc", "numerodoc", "nrodoc"])
+
+            fecha = None
+            if fecha_val:
+                try:
+                    if isinstance(fecha_val, str):
+                        fecha_str = fecha_val[:10]
+                        for fmt in ("%Y-%m-%d", "%d-%m-%Y", "%d/%m/%Y", "%Y/%m/%d"):
+                            try:
+                                fecha = datetime.strptime(fecha_str, fmt).date()
+                                break
+                            except ValueError:
+                                pass
+                    elif hasattr(fecha_val, "date"):
+                        fecha = fecha_val.date()
+                except Exception:
+                    pass
+
+            hora = None
+            if hora_val:
+                try:
+                    if isinstance(hora_val, str):
+                        if " " in hora_val:
+                            hora_val = hora_val.split(" ")[-1]
+                        elif "T" in hora_val:
+                            hora_val = hora_val.split("T")[-1]
+                        hora_str = hora_val[:8]
+                        for fmt in ("%H:%M:%S", "%H:%M"):
+                            try:
+                                hora = datetime.strptime(hora_str, fmt).time()
+                                break
+                            except ValueError:
+                                pass
+                    elif hasattr(hora_val, "time"):
+                        hora = hora_val.time()
+                except Exception:
+                    pass
+
+            monto = None
+            if monto_val is not None:
+                try:
+                    if isinstance(monto_val, (int, float)):
+                        monto = float(monto_val)
+                    else:
+                        monto_str = str(monto_val).replace("$", "").strip()
+                        if "," in monto_str and "." in monto_str:
+                            monto_str = monto_str.replace(".", "").replace(",", ".")
+                        elif "," in monto_str:
+                            monto_str = monto_str.replace(",", ".")
+                        elif "." in monto_str:
+                            parts = monto_str.split(".")
+                            if len(parts[-1]) == 3:
+                                monto_str = monto_str.replace(".", "")
+                        monto = float(monto_str)
+                except Exception:
+                    pass
+
+            if patente is not None:
+                patente = str(patente).strip().upper().replace(" ", "").replace("-", "")
+
+            if nro_documento is not None:
+                nro_doc_str = str(nro_documento).strip()
+                if nro_doc_str.lower() in ("nan", "none", "null", ""):
+                    nro_documento = None
+                else:
+                    nro_documento = nro_doc_str
+
+            if fecha:
+                valid_dates.append(fecha)
+
+            parsed_items.append({
+                "index": index,
+                "patente": patente,
+                "fecha": fecha,
+                "hora": hora,
+                "punto_cob": str(punto_cob).strip() if punto_cob is not None else None,
+                "categoria": str(categoria).strip() if categoria is not None else None,
+                "monto": monto,
+                "nro_documento": nro_documento,
+            })
+
+        # Fetch existing transits in date range from DB
+        existing_set = set()
+        if valid_dates:
+            min_date = min(valid_dates)
+            max_date = max(valid_dates)
+            
+            db_results = db.execute(
+                text("""
+                    SELECT patente, fecha, hora, punto_cob, monto 
+                    FROM raw."peajes_Ruta_Maipo"
+                    WHERE fecha >= :min_date AND fecha <= :max_date
+                """),
+                {"min_date": min_date, "max_date": max_date}
+            ).fetchall()
+            
+            for r in db_results:
+                patente_key = str(r.patente).strip().upper().replace(" ", "").replace("-", "") if r.patente else None
+                punto_cob_key = str(r.punto_cob).strip() if r.punto_cob else None
+                monto_key = round(float(r.monto), 2) if r.monto is not None else None
+                existing_set.add((patente_key, r.fecha, r.hora, punto_cob_key, monto_key))
+
+        # Pass 2: Deduplicate in memory and collect records for bulk insertion
+        to_insert = []
+        for item in parsed_items:
+            patente = item["patente"]
+            fecha = item["fecha"]
+            hora = item["hora"]
+            punto_cob = item["punto_cob"]
+            monto = item["monto"]
+            
+            monto_key = round(float(monto), 2) if monto is not None else None
+            key = (patente, fecha, hora, punto_cob, monto_key)
+            
+            if key in existing_set:
+                continue
+                
+            to_insert.append({
+                "archivo": filename,
+                "fila_numero": item["index"],
+                "origen": origen,
+                "fecha_subida": datetime.now(),
+                "patente": patente,
+                "fecha": fecha,
+                "hora": hora,
+                "punto_cob": punto_cob,
+                "categoria": item["categoria"],
+                "monto": monto,
+                "nro_documento": item["nro_documento"],
+            })
+
+        # Perform dynamic multi-row insert in a single transaction round-trip
+        if to_insert:
+            values_placeholders = []
+            params = {}
+            for idx, item in enumerate(to_insert):
+                values_placeholders.append(f"""(
+                    :archivo_{idx}, :fila_numero_{idx}, :origen_{idx}, :fecha_subida_{idx},
+                    :patente_{idx}, :fecha_{idx}, :hora_{idx}, :punto_cob_{idx},
+                    :categoria_{idx}, :monto_{idx}, :nro_documento_{idx}
+                )""")
+                params[f"archivo_{idx}"] = item["archivo"]
+                params[f"fila_numero_{idx}"] = item["fila_numero"]
+                params[f"origen_{idx}"] = item["origen"]
+                params[f"fecha_subida_{idx}"] = item["fecha_subida"]
+                params[f"patente_{idx}"] = item["patente"]
+                params[f"fecha_{idx}"] = item["fecha"]
+                params[f"hora_{idx}"] = item["hora"]
+                params[f"punto_cob_{idx}"] = item["punto_cob"]
+                params[f"categoria_{idx}"] = item["categoria"]
+                params[f"monto_{idx}"] = item["monto"]
+                params[f"nro_documento_{idx}"] = item["nro_documento"]
+
+            sql = f"""
+                INSERT INTO raw."peajes_Ruta_Maipo"
+                    (archivo, fila_numero, origen, fecha_subida, patente, fecha, hora, punto_cob, categoria, monto, nro_documento)
+                VALUES
+                    {",".join(values_placeholders)}
+            """
+            db.execute(text(sql), params)
+            
+        db.commit()
+        return len(to_insert)
+
     @staticmethod
     def get_peajes(db: Session, skip: int = 0, limit: int = 100):
         return db.query(Peaje).filter(Peaje.nombre_peaje != EXCLUDED_PEAJE).offset(skip).limit(limit).all()

@@ -24,7 +24,7 @@ class PagovacacionesRepository:
 
     def health(self) -> Dict[str, Optional[str]]:
         row = self.db.execute(
-            text("SELECT DATABASE() AS database_name, VERSION() AS server_version")
+            text("SELECT current_database() AS database_name, version() AS server_version")
         ).mappings().one()
         return {
             "status": "ok",
@@ -35,9 +35,9 @@ class PagovacacionesRepository:
     def list_tables(self) -> List[Dict[str, Any]]:
         query = text(
             """
-            SELECT table_name, table_type, table_rows
+            SELECT table_name, table_type, NULL as table_rows
             FROM information_schema.tables
-            WHERE table_schema = DATABASE()
+            WHERE table_schema = 'igillai1_pagovacaciones'
               AND table_name IN :table_names
             ORDER BY table_name
             """
@@ -62,10 +62,10 @@ class PagovacacionesRepository:
         rows = self.db.execute(
             text(
                 """
-                SELECT column_name, column_type, is_nullable, column_key,
-                       column_default, extra
+                SELECT column_name, data_type as column_type, is_nullable, NULL as column_key,
+                       column_default, NULL as extra
                 FROM information_schema.columns
-                WHERE table_schema = DATABASE()
+                WHERE table_schema = 'igillai1_pagovacaciones'
                   AND table_name = :table_name
                 ORDER BY ordinal_position
                 """
@@ -106,10 +106,10 @@ class PagovacacionesRepository:
             if date_column not in columns:
                 raise ValueError(f"La columna de fecha '{date_column}' no existe en {table_name}")
             if anio is not None:
-                where_parts.append(f"YEAR(`{date_column}`) = :anio")
+                where_parts.append(f'EXTRACT(YEAR FROM "{date_column}") = :anio')
                 params["anio"] = anio
             if mes is not None:
-                where_parts.append(f"MONTH(`{date_column}`) = :mes")
+                where_parts.append(f'EXTRACT(MONTH FROM "{date_column}") = :mes')
                 params["mes"] = mes
 
         where_sql = f" WHERE {' AND '.join(where_parts)}" if where_parts else ""
@@ -119,14 +119,14 @@ class PagovacacionesRepository:
             col_name = order_by[:-5].strip() if is_desc else order_by
             if col_name not in columns:
                 raise ValueError(f"La columna '{col_name}' no existe en {table_name}")
-            order_sql = f" ORDER BY `{col_name}` {'DESC' if is_desc else 'ASC'}"
+            order_sql = f' ORDER BY "{col_name}" {"DESC" if is_desc else "ASC"}'
         elif "id" in columns:
-            order_sql = " ORDER BY `id`"
+            order_sql = ' ORDER BY "id"'
         else:
             order_sql = ""
 
         total = self.db.execute(
-            text(f"SELECT COUNT(*) FROM `{table_name}`{where_sql}"),
+            text(f'SELECT COUNT(*) FROM "{table_name}"{where_sql}'),
             params,
         ).scalar_one()
 
@@ -134,7 +134,7 @@ class PagovacacionesRepository:
             text(
                 f"""
                 SELECT *
-                FROM `{table_name}`
+                FROM "{table_name}"
                 {where_sql}
                 {order_sql}
                 LIMIT :limit OFFSET :offset
@@ -166,6 +166,7 @@ class PagovacacionesRepository:
                 VALUES
                     (:employee_id, :registration_date, :vacation_year, :payment_date,
                      :days_paid, :payment_amount, :details, :created_by)
+                RETURNING id
                 """
             ),
             {
@@ -179,8 +180,8 @@ class PagovacacionesRepository:
                 "created_by": data.get("created_by"),
             },
         )
+        row_id = result.scalar()
         self.db.commit()
-        row_id = result.lastrowid
         row = self.db.execute(
             text("SELECT * FROM vacation_payments WHERE id = :id"),
             {"id": row_id},

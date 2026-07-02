@@ -54,6 +54,7 @@ class TransportesRepository:
             text("""
                 INSERT INTO instituciones (nombre, rut, telefono)
                 VALUES (:nombre, :rut, :telefono)
+                RETURNING id
             """),
             {
                 "nombre": data.get("nombre"),
@@ -61,8 +62,8 @@ class TransportesRepository:
                 "telefono": data.get("telefono")
             }
         )
+        new_id = result.scalar()
         self.db.commit()
-        new_id = result.lastrowid
         return self.get_institucion_by_id(new_id)
 
     def update_institucion(self, inst_id: int, data: Dict[str, Any]) -> Optional[Dict[str, Any]]:
@@ -140,6 +141,7 @@ class TransportesRepository:
                     :fecha_regreso, :hora_regreso, :detalles, :estado_pago, :factura,
                     :sin_factura, :fecha_pago, :forma_pago, :monto_pagado
                 )
+                RETURNING id
             """),
             {
                 "numero": data.get("numero"),
@@ -159,8 +161,8 @@ class TransportesRepository:
                 "monto_pagado": data.get("monto_pagado", 0)
             }
         )
+        new_id = result.scalar()
         self.db.commit()
-        new_id = result.lastrowid
         self.recalculate_viaje_pagos(new_id)
         return self.get_viaje_by_id(new_id)
 
@@ -229,6 +231,7 @@ class TransportesRepository:
                     :numero, :cliente_nombre, :cliente_rut, :cliente_direccion, :cliente_correo,
                     :detalle, :cantidad, :fecha_salida, :fecha_regreso, :valor_unitario, :valor_total, :created_by
                 )
+                RETURNING id
             """),
             {
                 "numero": data.get("numero"),
@@ -245,8 +248,8 @@ class TransportesRepository:
                 "created_by": user_id
             }
         )
+        new_id = result.scalar()
         self.db.commit()
-        new_id = result.lastrowid
         return self.get_cotizacion_by_id(new_id)
 
     def update_cotizacion(self, cotizacion_id: int, data: Dict[str, Any]) -> Optional[Dict[str, Any]]:
@@ -310,6 +313,7 @@ class TransportesRepository:
             text("""
                 INSERT INTO historial_pagos (viaje_id, monto, fecha, forma_pago, usuario_id, comprobante)
                 VALUES (:viaje_id, :monto, :fecha, :forma_pago, :usuario_id, :comprobante)
+                RETURNING id
             """),
             {
                 "viaje_id": viaje_id,
@@ -320,8 +324,8 @@ class TransportesRepository:
                 "comprobante": comprobante
             }
         )
+        new_id = result.scalar()
         self.db.commit()
-        new_id = result.lastrowid
         self.recalculate_viaje_pagos(viaje_id)
         
         # Return new payment

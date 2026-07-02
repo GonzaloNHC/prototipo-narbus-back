@@ -1,12 +1,18 @@
 from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy import select, update, delete
+from sqlalchemy import func, select, update, delete
 from app.modules.gestion_usuario.models.user import UsuarioModel
 
 class UserRepository:
 
     @staticmethod
     async def get_by_email(db: AsyncSession, email: str):
-        query = select(UsuarioModel).where(UsuarioModel.correo == email)
+        normalized_email = (email or "").strip().lower()
+        if not normalized_email:
+            return None
+
+        query = select(UsuarioModel).where(
+            func.lower(func.trim(UsuarioModel.correo)) == normalized_email
+        )
         result = await db.execute(query)
         return result.scalar_one_or_none()
 

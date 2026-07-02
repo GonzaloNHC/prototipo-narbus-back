@@ -5,8 +5,8 @@ from typing import List, Optional, Any, Union
 from datetime import datetime
 
 class ViajeDetalladoEntry(BaseModel):
-    id_viaje: int
-    fecha_hora_salida: datetime
+    id_viaje: Optional[int] = None
+    fecha_hora_salida: Optional[datetime] = None
     ruta: Optional[str] = None
     empresa_ruta: Optional[str] = None
     clasificacion: Optional[str] = None
@@ -21,15 +21,15 @@ class ViajeDetalladoEntry(BaseModel):
 class PetroleoEntry(BaseModel):
     id_carga: int
     bus_id: Optional[int] = None
-    n_bus: str
-    patente: str
+    n_bus: Optional[str] = None
+    patente: Optional[str] = None
     fecha_hora_carga: Optional[datetime] = None
     litros_cargados: Optional[float] = 0.0
     km_recorridos: Optional[float] = 0.0
     odometro: Optional[float] = 0.0
     total_precio: Optional[float] = 0.0
     rutas_realizadas: Optional[str] = None
-    total_viajes_periodo: int = 0
+    total_viajes_periodo: Optional[int] = 0
     empresa_ruta: Optional[str] = None
     clasificacion_ruta: Optional[str] = None
     es_estanque_lleno: Optional[str] = None
@@ -43,12 +43,12 @@ class PetroleoEntry(BaseModel):
         from_attributes = True
 
 class PetroleoViajeFlattened(BaseModel):
-    id_viaje: int
+    id_viaje: Optional[int] = None
     id_carga: int
     bus_id: Optional[int] = None
-    n_bus: str
-    patente: str
-    fecha_hora_salida: datetime
+    n_bus: Optional[str] = None
+    patente: Optional[str] = None
+    fecha_hora_salida: Optional[datetime] = None
     ruta: Optional[str] = None
     empresa_ruta: Optional[str] = None
     clasificacion: Optional[str] = None
@@ -69,8 +69,8 @@ class PetroleoViajeFlattened(BaseModel):
 
 class BusReport(BaseModel):
     bus_id: Optional[int] = None
-    n_bus: str
-    patente: str
+    n_bus: Optional[str] = None
+    patente: Optional[str] = None
     total_litros: Optional[float] = 0.0
     total_km: Optional[float] = 0.0
     rendimiento_promedio: Optional[float] = 0.0
