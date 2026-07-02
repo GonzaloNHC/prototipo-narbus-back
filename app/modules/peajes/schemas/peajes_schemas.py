@@ -54,6 +54,10 @@ class GastoMesEmpresa(BaseModel):
     empresa: str
     monto: float
 
+class GastoConcesionaria(BaseModel):
+    concesionaria: str
+    monto: float
+
 class PeajeStats(BaseModel):
     total_gastos: float
     promedio_mensual: float
@@ -62,6 +66,7 @@ class PeajeStats(BaseModel):
     gasto_por_mes_empresa: List[GastoMesEmpresa]
     top_peajes: List[GastoPeaje]
     top_buses: List[GastoBus]
+    gasto_por_concesionaria: List[GastoConcesionaria]
 
 class PeajeRegistroBase(BaseModel):
     patente: Optional[str] = None

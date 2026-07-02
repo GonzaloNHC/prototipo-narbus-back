@@ -1,4 +1,4 @@
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, UploadFile, File
 from sqlalchemy.orm import Session
 from typing import List, Optional
 from app.core.deps import get_db
@@ -12,8 +12,18 @@ def get_peajes(skip: int = 0, limit: int = 100, db: Session = Depends(get_db)):
     return PeajesRepository.get_peajes(db, skip=skip, limit=limit)
 
 @router.get("/registros", response_model=List[PeajeRegistro])
-def get_peajes_registros(skip: int = 0, limit: int = 100, db: Session = Depends(get_db)):
-    return PeajesRepository.get_registros(db, skip=skip, limit=limit)
+def get_peajes_registros(
+    anio: Optional[int] = None,
+    mes: Optional[int] = None,
+    empresa_id: Optional[int] = None,
+    concesionaria: Optional[str] = None,
+    skip: int = 0, 
+    limit: int = 100, 
+    db: Session = Depends(get_db)
+):
+    return PeajesRepository.get_registros(
+        db, anio=anio, mes=mes, empresa_id=empresa_id, concesionaria=concesionaria, skip=skip, limit=limit
+    )
 
 @router.get("/registros2", response_model=List[PeajeRegistro2])
 def get_peajes_registros2(skip: int = 0, limit: int = 100, db: Session = Depends(get_db)):
@@ -43,6 +53,19 @@ def get_peajes_stats(
     anio: Optional[int] = None, 
     mes: Optional[int] = None, 
     empresa_id: Optional[int] = None, 
+    concesionaria: Optional[str] = None,
     db: Session = Depends(get_db)
 ):
-    return PeajesRepository.get_stats(db, anio=anio, mes=mes, empresa_id=empresa_id)
+    return PeajesRepository.get_stats(db, anio=anio, mes=mes, empresa_id=empresa_id, concesionaria=concesionaria)
+
+@router.post("/upload-tag")
+def upload_tag_peajes(
+    file: UploadFile = File(...),
+    db: Session = Depends(get_db)
+):
+    try:
+        content = file.file.read()
+        result = PeajesRepository.upload_peajes_raw(db, content, file.filename)
+        return result
+    except Exception as e:
+        raise HTTPException(status_code=400, detail=str(e))
