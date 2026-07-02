@@ -36,7 +36,7 @@ class PetroleoService:
         if not detalles_raw:
             return None
             
-        detalles = PetroleoService._map_cargas_to_entries(db, detalles_raw)
+        detalles = PetroleoService._map_cargas_to_entries(db, detalles_raw, start_date)
         
         total_litros = sum(d["litros_cargados"] for d in detalles)
         total_km = sum(d["km_recorridos"] for d in detalles)
@@ -80,7 +80,7 @@ class PetroleoService:
             
         cargas_raw = PetroleoRepository.get_all_cargas(db, start_date, end_date, skip=skip, limit=limit + 1)
         
-        datos = PetroleoService._map_cargas_to_entries(db, cargas_raw)
+        datos = PetroleoService._map_cargas_to_entries(db, cargas_raw, start_date)
         
         if len(datos) > limit:
             datos = datos[:limit]
@@ -98,14 +98,35 @@ class PetroleoService:
             start_date = date.today() - timedelta(days=30)
 
         cargas_raw = PetroleoRepository.get_by_clasificacion(db, clasificacion, start_date, end_date, skip=skip, limit=limit)
-        return PetroleoService._map_cargas_to_entries(db, cargas_raw)
+        return PetroleoService._map_cargas_to_entries(db, cargas_raw, start_date)
 
     @staticmethod
-    def _map_cargas_to_entries(db: Session, cargas_raw: List[Any]) -> List[Dict[str, Any]]:
+    def _map_cargas_to_entries(db: Session, cargas_raw: List[Any], start_date: Optional[date] = None) -> List[Dict[str, Any]]:
         """
         Helper privado para mapear los modelos de carga detallada a diccionarios.
         Calcula rendimientos fila por fila (self-contained) para consistencia visual.
         """
+        # Prefetch the latest odometers before start_date for all buses in a single query (batching)
+        prefetched_odos = {}
+        if start_date:
+            from sqlalchemy import text
+            query = text("""
+                SELECT DISTINCT ON (coalesce(bus_id, 0), n_bus) 
+                       bus_id, n_bus, odometro 
+                FROM public.mvw_carga_detallada 
+                WHERE fecha_hora_carga < :start_date 
+                  AND odometro IS NOT NULL 
+                  AND odometro > 0
+                ORDER BY coalesce(bus_id, 0), n_bus, fecha_hora_carga DESC
+            """)
+            try:
+                rows = db.execute(query, {"start_date": start_date}).fetchall()
+                for r in rows:
+                    prefetched_odos[(r[0], r[1])] = float(r[2])
+            except Exception as e:
+                # Fallback to empty if there's any query issue
+                print(f"[OPTIMIZATION WARNING] Failed to prefetch odometers: {e}")
+
         datos = []
         for i, c in enumerate(cargas_raw):
             # 1. Variables base del modelo actual
@@ -123,7 +144,7 @@ class PetroleoService:
 
             # 2. Procesar Viajes asociados a esta carga
             viajes_list = []
-            normalized_rutas_set: Set[str] = set()
+            normalized_rutas_set = set()
             distancia_teorica = 0.0
             
             for v in c.viajes:
@@ -155,6 +176,7 @@ class PetroleoService:
                 n_bus_val = getattr(c, "n_bus", None)
                 prev_odo = None
 
+                # First scan loaded charges in memory (sorted DESC by date)
                 for prev in cargas_raw[i + 1:]:
                     same_bus_id = bus_id is not None and getattr(prev, "bus_id", None) == bus_id
                     same_n_bus = n_bus_val and str(getattr(prev, "n_bus", "")).strip() == str(n_bus_val).strip()
@@ -163,26 +185,26 @@ class PetroleoService:
                         if prev_odo:
                             break
 
+                # If not found in loaded charges, look up in prefetched odometers
+                if not prev_odo:
+                    prev_odo = prefetched_odos.get((bus_id, n_bus_val))
+
+                # Fallback to N+1 query ONLY if prefetched fails and start_date wasn't provided
+                if not prev_odo and not start_date and c.fecha_hora_carga:
+                    prev_odo_db = PetroleoRepository.get_last_odometro_before(db, bus_id, n_bus_val, c.fecha_hora_carga)
+                    if prev_odo_db:
+                        prev_odo = prev_odo_db
+
                 if odometro_val and prev_odo:
                     diff = float(odometro_val - prev_odo)
                     if diff > 0:
                         km_final = diff
 
-                if km_final <= 0 and c.fecha_hora_carga:
-                    prev_odo_db = PetroleoRepository.get_last_odometro_before(db, bus_id, n_bus_val, c.fecha_hora_carga)
-                    if prev_odo_db and odometro_val:
-                        diff = float(odometro_val - prev_odo_db)
-                        if diff > 0:
-                            km_final = diff
-
                 if km_final <= 0 and 0 < distancia_teorica <= PetroleoService.MAX_KM_POR_CARGA:
                     km_final = distancia_teorica
 
             # 4. Cálculo de Rendimientos (Usando los datos de ESTA misma carga)
-            # Rendimiento Real: KM recorridos hasta ESTE llenado / Litros de ESTE llenado
             rend_real = km_final / litros_val if litros_val > 0 else 0
-            
-            # Rendimiento Ideal: Distancia de viajes asociados / Litros de ESTE llenado
             rend_ideal = distancia_teorica / litros_val if litros_val > 0 else 0
 
             datos.append({

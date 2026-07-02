@@ -1,11 +1,10 @@
 from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy.orm import Session
 from datetime import date
-from typing import Optional, List
+from typing import Optional, List, Dict, Any
 
 from app.core.deps import get_db, check_role
 from app.modules.gestion_usuario.models.rol import Role
-from app.modules.petroleo.schemas.petroleo_schema import BusReport, GeneralReport, PetroleoEntry, PetroleoViajeFlattened, PetroleoVersusResponse
 from app.modules.petroleo.schemas.scania_schema import ScaniaListResponse
 from app.modules.petroleo.controller.petroleo_controller import PetroleoController
 
@@ -15,7 +14,7 @@ router = APIRouter(
     dependencies=[Depends(check_role([Role.ADMIN, Role.ANALISTA_FLOTA]))]
 )
 
-@router.get("/general", response_model=List[PetroleoEntry])
+@router.get("/general", response_model=List[Dict[str, Any]])
 def get_general_report(
     start_date: Optional[date] = Query(None, description="Fecha de inicio (YYYY-MM-DD)"),
     end_date: Optional[date] = Query(None, description="Fecha de fin (YYYY-MM-DD)"),
@@ -30,7 +29,7 @@ def get_general_report(
 
 
 
-@router.get("/versus", response_model=PetroleoVersusResponse)
+@router.get("/versus", response_model=Dict[str, Any])
 def get_comparison_report(
     n_bus1: str = Query(..., description="Número del primer bus"),
     n_bus2: str = Query(..., description="Número del segundo bus"),
@@ -43,7 +42,7 @@ def get_comparison_report(
     """
     return PetroleoController.get_comparison_report(db, n_bus1, n_bus2, start_date, end_date)
 
-@router.get("/bus/{n_bus}", response_model=BusReport)
+@router.get("/bus/{n_bus}", response_model=Dict[str, Any])
 def get_bus_report(
     n_bus: str,
     start_date: Optional[date] = Query(None, description="Fecha de inicio (YYYY-MM-DD)"),
@@ -61,7 +60,7 @@ def get_bus_report(
         )
     return report
 
-@router.get("/clasificacion/{clasificacion}", response_model=List[PetroleoEntry])
+@router.get("/clasificacion/{clasificacion}", response_model=List[Dict[str, Any]])
 def get_report_by_clasificacion(
     clasificacion: str,
     start_date: Optional[date] = Query(None, description="Fecha de inicio (YYYY-MM-DD)"),
