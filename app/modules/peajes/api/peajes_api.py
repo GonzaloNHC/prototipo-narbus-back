@@ -128,7 +128,6 @@ def get_peajes_stats(
     concesionaria: Optional[str] = None,
     db: Session = Depends(get_db)
 ):
-<<<<<<< HEAD
     return PeajesRepository.get_stats(db, anio=anio, mes=mes, empresa_id=empresa_id, concesionaria=concesionaria)
 
 @router.post("/upload-tag")
@@ -142,8 +141,7 @@ def upload_tag_peajes(
         return result
     except Exception as e:
         raise HTTPException(status_code=400, detail=str(e))
-=======
-    return PeajesRepository.get_stats(db, anio=anio, mes=mes, empresa_id=empresa_id)
+
 @router.post("/ruta-maipo/upload")
 async def upload_ruta_maipo_transitos(
     file: UploadFile = File(...),
@@ -168,4 +166,3 @@ async def upload_ruta_maipo_transitos(
         "origen": origen,
         "filas_insertadas": inserted
     }
->>>>>>> eab3fde2d02be5080ab97d90224c73a775a317bd
