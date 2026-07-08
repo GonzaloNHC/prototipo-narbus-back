@@ -1,0 +1,279 @@
+%-------------------------------------------------------------------------------------
+\chapter{Marco Teórico y Estado del Arte\label{cap:cap2}}\newpage
+%-------------------------------------------------------------------------------------
+
+\section{Introducción}
+
+El presente capítulo desarrolla los fundamentos conceptuales que sustentan el proyecto. Primero, se presenta el contexto organizacional de NarBus Internacional para situar el problema de dispersión de información. Luego, se revisan conceptos de sistemas de información empresariales, arquitectura de software, atributos de calidad, estilos arquitectónicos, integración de datos, documentación arquitectónica, seguridad y tecnologías utilizadas en el prototipo.
+
+Finalmente, se sintetiza el estado del arte asociado a soluciones web orientadas a la centralización de información. Esta base permite comprender los criterios que posteriormente fundamentan las decisiones de análisis, diseño e implementación.
+
+\section{Contexto organizacional del caso de estudio}
+
+\subsection{Caracterización de NarBus Internacional}
+
+NarBus Internacional es una empresa chilena de transporte interurbano de pasajeros fundada en 1963 en Temuco. La organización presta servicios de media y larga distancia, conectando ciudades del sur de Chile con la Región Metropolitana y manteniendo rutas internacionales hacia la Patagonia argentina \citep{narbus2026manual}.
+
+La naturaleza de su operación exige coordinar información relacionada con buses, conductores, rutas, pasajeros, ventas, combustible, atención al cliente y procesos administrativos. Por ello, la información operacional constituye un recurso relevante para la continuidad del servicio, la gestión interna y la toma de decisiones.
+
+\subsection{Dimensión operacional de la empresa}
+
+De acuerdo con antecedentes internos proporcionados por NarBus Internacional, la empresa cuenta con una flota activa de 49 buses, transporta aproximadamente 100.000 pasajeros mensuales y posee más de 100 trabajadores, con cobertura operacional en Chile y Argentina \citep{narbus2026manual}. Estas cifras evidencian una operación intensiva en coordinación logística y generación diaria de información.
+
+\vspace{1\baselineskip}
+
+\begin{table}[H]
+\centering
+\caption{Indicadores operacionales de NarBus Internacional}
+\label{tab:indicadores_narbus}
+\begin{tabular}{|l|l|}
+\hline
+\textbf{Indicador} & \textbf{Magnitud referencial} \\ \hline
+Flota activa & 49 buses \\ \hline
+Pasajeros transportados & 100.000 mensuales aproximadamente \\ \hline
+Personal & Más de 100 trabajadores \\ \hline
+Cobertura geográfica & Chile y Argentina \\ \hline
+Tipo de operación & Regional, nacional e internacional \\ \hline
+\end{tabular}
+
+\vspace{2mm}
+\small
+\noindent \textit{Nota.} Adaptado de datos internos proporcionados por NarBus Internacional \citep{narbus2026manual}.
+\end{table}
+
+\subsection{Organización interna y lugar de aplicación del proyecto}
+
+NarBus presenta una estructura funcional encabezada por la Gerencia General, bajo la cual se organizan áreas administrativas y operacionales, incluyendo contabilidad, recursos humanos, servicio al cliente, monitoreo, control, conductores, auxiliares, mantenimiento y mecánica \citep{narbus2026manual}.
+
+El proyecto se sitúa en el ámbito de apoyo a la gestión administrativa y operacional, ya que busca centralizar información proveniente de distintas áreas y sistemas para facilitar consultas, reportes y análisis gerencial. Por tanto, aborda un problema transversal: la dispersión de información entre procesos, herramientas y registros utilizados por la organización.
+
+\vspace{1\baselineskip}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1.0\linewidth]{imagenes/Organigrama Narbus.png}
+    \caption{Organigrama general de NarBus Internacional}
+    \label{fig:organigrama_narbus}
+\end{figure}
+
+\subsection{Ecosistema tecnológico actual}
+
+El sistema principal utilizado por NarBus es la plataforma SIBUS, la cual apoya procesos centrales del negocio. Sin embargo, existen procesos complementarios que son gestionados mediante herramientas independientes, planillas electrónicas, registros manuales y plataformas externas.
+
+Esta distribución de información en distintas fuentes genera dificultades para obtener una visión integrada de la operación. En particular, la consolidación de datos para reportes administrativos o gerenciales puede requerir intervención manual, revisión de planillas y comparación entre registros provenientes de distintos sistemas. En este contexto, el proyecto se justifica como una solución orientada a mejorar la disponibilidad, consistencia y consulta de información relevante para la toma de decisiones.
+
+\section{Sistemas de información empresariales}
+
+Un sistema de información empresarial puede entenderse como un conjunto organizado de personas, procesos, datos y tecnologías que permite capturar, almacenar, procesar y distribuir información para apoyar la operación y la toma de decisiones de una organización. En este tipo de sistemas, la información no solo cumple una función administrativa, sino que también se transforma en un recurso estratégico para coordinar actividades, controlar procesos y generar evidencia para la gestión.
+
+En organizaciones con múltiples áreas funcionales, los datos suelen originarse en distintos procesos, tales como ventas, operaciones, atención al cliente, recursos humanos, finanzas o mantenimiento. Cuando estos datos se gestionan mediante herramientas aisladas, planillas, registros manuales o sistemas no integrados, aparecen dificultades asociadas a duplicidad, inconsistencia, retrasos en la consolidación y dependencia de actividades manuales. Por esta razón, la integración de información constituye un problema relevante en sistemas empresariales modernos \citep{hohpe2003enterprise,kleppmann2017designing}.
+
+Desde la ingeniería de software, el desarrollo de este tipo de soluciones requiere considerar tanto los requerimientos funcionales del negocio como los atributos de calidad que condicionan su operación y evolución. En consecuencia, la arquitectura de software se transforma en un elemento central para organizar la solución, definir responsabilidades, establecer mecanismos de comunicación y facilitar el crecimiento del sistema en el tiempo \citep{bass2012software,pressman2015software}.
+
+\section{Arquitectura de software}
+
+La arquitectura de software corresponde a la estructura fundamental de un sistema informático. Esta estructura está compuesta por los elementos principales del sistema, las relaciones entre dichos elementos y los principios que orientan su diseño y evolución. Bass, Clements y Kazman definen la arquitectura de software como el conjunto de estructuras necesarias para razonar sobre un sistema, incluyendo elementos de software, relaciones entre ellos y propiedades visibles externamente \citep{bass2012software}.
+
+Desde esta perspectiva, la arquitectura no se limita a la organización del código fuente. También involucra decisiones sobre responsabilidades, comunicación entre componentes, persistencia de datos, seguridad, despliegue, integración con otros sistemas y mecanismos de evolución. Estas decisiones son relevantes porque afectan directamente la capacidad del sistema para mantenerse, escalar, integrarse, proteger información y responder adecuadamente ante cambios futuros \citep{rozanski2011software,richards2020fundamentals}.
+
+En sistemas empresariales, la arquitectura cumple un rol articulador entre las necesidades del negocio y las decisiones técnicas. Una arquitectura adecuada permite separar responsabilidades, reducir el acoplamiento, definir interfaces claras, facilitar pruebas y controlar la complejidad. Por el contrario, una arquitectura poco estructurada puede generar dependencia excesiva entre módulos, duplicación de lógica, dificultad para incorporar nuevas funcionalidades y mayores costos de mantenimiento.
+
+\section{Atributos de calidad}
+
+Los atributos de calidad corresponden a características no funcionales que describen cómo debe comportarse un sistema bajo determinadas condiciones. A diferencia de los requerimientos funcionales, que indican qué debe hacer el sistema, los atributos de calidad permiten evaluar propiedades relacionadas con su operación, evolución, seguridad y uso. La norma ISO/IEC 25010 organiza la calidad del producto de software en características como adecuación funcional, eficiencia de desempeño, compatibilidad, usabilidad, fiabilidad, seguridad, mantenibilidad y portabilidad \citep{iso25010}.
+
+En aplicaciones empresariales orientadas a centralizar información, algunos atributos resultan especialmente relevantes. La mantenibilidad permite modificar o extender el sistema con esfuerzo controlado; la escalabilidad funcional permite incorporar nuevas fuentes, módulos o áreas de información sin rediseñar la solución completa; la interoperabilidad facilita el intercambio de información con sistemas existentes; la seguridad protege datos y funcionalidades; la portabilidad favorece el despliegue en distintos entornos; y el rendimiento permite responder en tiempos aceptables ante condiciones normales de uso.
+
+\vspace{1\baselineskip}
+
+\begin{table}[H]
+\centering
+\caption{Atributos de calidad relevantes en sistemas empresariales}
+\label{tab:atributos_calidad}
+\begin{tabular}{|l|p{9.5cm}|}
+\hline
+\textbf{Atributo de calidad} & \textbf{Descripción} \\ \hline
+Mantenibilidad & Capacidad del sistema para ser modificado, corregido o extendido con esfuerzo controlado. \\ \hline
+Escalabilidad funcional & Capacidad del sistema para incorporar nuevas fuentes, módulos, reportes o áreas de información sin rediseñar la solución completa. \\ \hline
+Interoperabilidad & Capacidad del sistema para intercambiar información con otros sistemas o fuentes de datos. \\ \hline
+Seguridad & Capacidad de proteger información, controlar accesos y prevenir usos no autorizados. \\ \hline
+Portabilidad & Capacidad del sistema para ejecutarse en distintos entornos con mínimas modificaciones. \\ \hline
+Rendimiento & Capacidad del sistema para responder dentro de tiempos aceptables bajo determinadas condiciones de uso. \\ \hline
+\end{tabular}
+\end{table}
+
+Los atributos de calidad influyen en las decisiones arquitectónicas porque cada decisión técnica favorece ciertos atributos y puede limitar otros. Por ejemplo, separar responsabilidades puede mejorar la mantenibilidad, pero aumentar la complejidad de coordinación; distribuir componentes puede favorecer la escalabilidad, pero exigir mayores mecanismos de observabilidad, seguridad y despliegue; y centralizar datos puede mejorar la reportabilidad, pero requiere controles de calidad, consistencia y acceso.
+
+\section{Estilos arquitectónicos}
+
+Un estilo arquitectónico corresponde a una forma recurrente de organizar los elementos principales de un sistema de software, estableciendo responsabilidades, relaciones y reglas de interacción entre sus componentes \citep{richards2020fundamentals}. Su selección depende del problema, los requerimientos funcionales, los atributos de calidad esperados, las restricciones técnicas, la infraestructura disponible y la capacidad del equipo responsable del desarrollo.
+
+En sistemas web empresariales orientados a centralizar información, los estilos más relevantes son aquellos que permiten separar responsabilidades, integrar fuentes heterogéneas y controlar la complejidad operacional. La Tabla \ref{tab:comparacion_estilos_arquitectonicos} resume los enfoques considerados como base conceptual para las decisiones arquitectónicas del proyecto.
+
+\vspace{1\baselineskip}
+
+\begin{longtable}{|p{3.2cm}|p{5.6cm}|p{5.4cm}|}
+\caption{Comparación de estilos arquitectónicos relevantes para el proyecto.}
+\label{tab:comparacion_estilos_arquitectonicos} \\
+\hline
+\rowcolor[HTML]{ECEFF1}
+\textbf{Estilo} & \textbf{Características principales} & \textbf{Pertinencia para el proyecto} \\ \hline
+\endfirsthead
+
+\hline
+\rowcolor[HTML]{ECEFF1}
+\textbf{Estilo} & \textbf{Características principales} & \textbf{Pertinencia para el proyecto} \\ \hline
+\endhead
+
+\hline
+\endfoot
+
+Arquitectura monolítica & Organiza la aplicación como una única unidad de despliegue que integra presentación, lógica de negocio y acceso a datos \citep{fowler2002patterns}. & Es simple de desarrollar y desplegar, pero puede generar acoplamiento si no se establecen límites internos claros. \\ \hline
+
+Arquitectura cliente-servidor & Separa cliente y servidor, permitiendo que una interfaz consuma servicios expuestos por un backend común \citep{tanenbaum2007distributed}. & Es pertinente para separar frontend y backend, aunque no define por sí misma la organización interna de la lógica de negocio. \\ \hline
+
+Arquitectura orientada a servicios & Organiza funcionalidades como servicios con interfaces bien definidas, favoreciendo interoperabilidad y reutilización \citep{erl2008soa}. & Resulta útil para integración empresarial, pero puede requerir mayor gobierno, coordinación e infraestructura. \\ \hline
+
+Arquitectura de microservicios & Divide el sistema en servicios pequeños, independientes y desplegables de manera autónoma \citep{newman2015building,richardson2018microservices}. & Favorece escalabilidad y autonomía, pero introduce complejidad operacional elevada para un prototipo inicial. \\ \hline
+
+Arquitectura monolítica modular & Mantiene una única unidad de despliegue, pero organiza internamente el sistema en módulos con responsabilidades claras y bajo acoplamiento \citep{parnas1972criteria,richards2020fundamentals}. & Representa un equilibrio entre simplicidad operacional, mantenibilidad y evolución progresiva, por lo que resulta adecuada para el alcance del proyecto. \\ \hline
+
+\end{longtable}
+
+\vspace{1\baselineskip}
+
+Para este trabajo, la arquitectura monolítica modular se considera especialmente relevante porque permite mantener bajo control la complejidad inicial, organizar el sistema por dominios funcionales y preparar una evolución futura hacia servicios independientes si las necesidades de la organización lo justifican.
+
+Las Figuras \ref{fig:arquitectura_monolitica}, \ref{fig:arquitectura_cliente_servidor}, \ref{fig:arquitectura_servicios}, \ref{fig:arquitectura_microservicios} y \ref{fig:arquitectura_modular} presentan representaciones visuales de los estilos arquitectónicos revisados, con el fin de complementar la comparación conceptual anterior.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.55\linewidth]{imagenes/monolitica.png}
+    \caption{Representación general de una arquitectura monolítica}
+    \label{fig:arquitectura_monolitica}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.60\linewidth]{imagenes/arquitectura cliente servidor.png}
+    \caption{Representación general de una arquitectura cliente-servidor}
+    \label{fig:arquitectura_cliente_servidor}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.65\linewidth]{imagenes/Arquitectura orietada a servicio.png}
+    \caption{Representación general de una arquitectura orientada a servicios}
+    \label{fig:arquitectura_servicios}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.65\linewidth]{imagenes/arquitectura orientada a microservicios.png}
+    \caption{Representación general de una arquitectura de microservicios}
+    \label{fig:arquitectura_microservicios}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.65\linewidth]{imagenes/arquitectura modular.png}
+    \caption{Representación general de una arquitectura monolítica modular}
+    \label{fig:arquitectura_modular}
+\end{figure}
+
+\section{Diseño arquitectónico guiado por atributos}
+
+El diseño arquitectónico guiado por atributos, conocido como ADD por sus siglas en inglés, es un método que orienta la definición de arquitectura a partir de los atributos de calidad relevantes para el sistema. Su propósito es transformar necesidades funcionales, restricciones y atributos de calidad en decisiones arquitectónicas concretas \citep{bass2012software}.
+
+El enfoque ADD parte identificando los drivers arquitectónicos, es decir, aquellos requerimientos y restricciones que tienen mayor impacto en la arquitectura. Posteriormente, se seleccionan patrones, tácticas y estructuras que permitan satisfacer dichos drivers. Este proceso puede realizarse de manera iterativa, refinando la arquitectura a medida que se obtiene mayor conocimiento del problema y de las restricciones del entorno.
+
+En sistemas empresariales, el uso de un enfoque guiado por atributos es útil porque permite justificar decisiones técnicas desde necesidades verificables. Por ejemplo, si el sistema requiere interoperabilidad, pueden definirse APIs, conectores o adaptadores; si requiere mantenibilidad, pueden definirse módulos con responsabilidades separadas; y si requiere seguridad, pueden incorporarse mecanismos de autenticación, autorización y control de acceso.
+
+\section{Drivers arquitectónicos}
+
+Los drivers arquitectónicos corresponden a los factores que tienen mayor influencia en la forma que adopta una arquitectura. Estos pueden incluir requerimientos funcionales críticos, atributos de calidad, restricciones tecnológicas, restricciones organizacionales, riesgos técnicos y condiciones de despliegue \citep{bass2012software,rozanski2011software}.
+
+Identificar drivers permite priorizar decisiones y evitar que la arquitectura sea definida únicamente desde preferencias tecnológicas. En un sistema de centralización de información, drivers habituales pueden ser la integración con fuentes heterogéneas, la trazabilidad de datos, la seguridad de acceso, la mantenibilidad del código, la facilidad de despliegue y la posibilidad de incorporar nuevas fuentes o reportes en etapas posteriores.
+
+\section{Documentación arquitectónica y modelo C4}
+
+La documentación arquitectónica permite comunicar la estructura del sistema a distintos interesados, tales como desarrolladores, usuarios técnicos, evaluadores, responsables de negocio o administradores de infraestructura. Según Clements et al., documentar arquitectura implica representar vistas que permitan comprender sus elementos, relaciones y decisiones relevantes \citep{clements2010documenting}. Además, la norma ISO/IEC/IEEE 42010 establece principios para describir arquitecturas considerando interesados, preocupaciones y vistas arquitectónicas \citep{iso42010}.
+
+El modelo C4, propuesto por Simon Brown, es una aproximación de documentación visual que organiza la descripción de un sistema en cuatro niveles: contexto, contenedores, componentes y código \citep{brown2018software}. Su objetivo es representar la arquitectura con distinto grado de detalle, permitiendo que cada audiencia observe el nivel de información que necesita.
+
+\begin{itemize}
+    \item \textbf{Nivel 1: Contexto.} Muestra el sistema como una caja dentro de su entorno, identificando usuarios y sistemas externos.
+    \item \textbf{Nivel 2: Contenedores.} Describe las aplicaciones, servicios, bases de datos o unidades ejecutables que componen el sistema.
+    \item \textbf{Nivel 3: Componentes.} Detalla la organización interna de un contenedor, mostrando componentes principales y responsabilidades.
+    \item \textbf{Nivel 4: Código.} Representa detalles de implementación, como clases, interfaces o estructuras internas específicas.
+\end{itemize}
+
+\vspace{1\baselineskip}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.75\linewidth]{imagenes/modelo c4 niveles.png}
+    \caption{Niveles del modelo C4 para documentación arquitectónica}
+    \label{fig:modelo_c4_niveles}
+\end{figure}
+
+\section{Integración y centralización de información}
+
+La integración de información corresponde al proceso mediante el cual datos provenientes de distintas fuentes son recopilados, transformados y organizados bajo una estructura común. Estas fuentes pueden incluir sistemas internos, APIs, bases de datos, planillas electrónicas, archivos CSV, plataformas externas o registros manuales.
+
+En contextos empresariales, la integración permite reducir la dependencia de procesos manuales de consolidación y facilita la construcción de reportes, indicadores y consultas transversales. Para lograrlo, es necesario definir mecanismos de extracción, validación, transformación, carga y almacenamiento de datos. Los patrones de integración empresarial proponen soluciones recurrentes para conectar aplicaciones, transformar mensajes, enrutar información y sincronizar sistemas heterogéneos \citep{hohpe2003enterprise}.
+
+\subsection{Interoperabilidad}
+
+La interoperabilidad es la capacidad de distintos sistemas, aplicaciones o componentes para intercambiar información y utilizarla de manera efectiva. En sistemas de software, puede lograrse mediante APIs, formatos de datos estandarizados, contratos de comunicación, conectores, adaptadores o procesos automatizados de intercambio.
+
+En plataformas que interactúan con sistemas existentes, la interoperabilidad es relevante porque permite conectar fuentes heterogéneas sin reemplazar necesariamente los sistemas originales. Esto resulta especialmente importante cuando una organización ya cuenta con plataformas internas o externas que cumplen funciones específicas dentro del negocio \citep{hohpe2003enterprise}.
+
+\subsection{Calidad y consistencia de datos}
+
+La calidad de datos se refiere al grado en que la información disponible es adecuada para su uso. La norma ISO/IEC 25012 propone características asociadas a la calidad de datos, tales como exactitud, completitud, consistencia, actualidad, credibilidad, accesibilidad y trazabilidad \citep{iso25012}.
+
+La consistencia implica que la información no presente contradicciones entre distintas fuentes o registros. Por ejemplo, en un sistema de gestión operacional, una misma entidad debe mantener identificadores y atributos coherentes en los distintos procesos donde participa. En proyectos de centralización, la integración de fuentes heterogéneas puede generar duplicidades, registros incompletos, diferencias de formato o conflictos entre sistemas, por lo que se requieren reglas de validación y mecanismos de control \citep{kleppmann2017designing}.
+
+\subsection{Modelado y almacenamiento de datos}
+
+El modelado de datos permite representar entidades, relaciones, restricciones y estructuras necesarias para almacenar información de manera organizada. En sistemas transaccionales, los modelos relacionales son ampliamente utilizados debido a su capacidad para representar datos estructurados, aplicar integridad referencial y ejecutar consultas mediante SQL.
+
+Cuando el objetivo principal es el análisis y la reportabilidad, también pueden utilizarse enfoques de modelado dimensional. Kimball y Ross proponen organizar datos analíticos mediante hechos y dimensiones, facilitando consultas orientadas a indicadores y toma de decisiones \citep{kimball2013data}. En un prototipo de centralización inicial, la elección entre un modelo operacional, analítico o híbrido depende del alcance, del volumen de datos, de la frecuencia de actualización y de las necesidades de consulta.
+
+\section{Seguridad y control de acceso}
+
+La seguridad en sistemas de información considera mecanismos destinados a proteger datos y funcionalidades frente a accesos no autorizados, modificaciones indebidas o exposición de información sensible. En aplicaciones empresariales, el control de acceso es especialmente relevante porque distintos usuarios requieren permisos diferenciados según sus funciones.
+
+El control de acceso basado en roles, conocido como RBAC, asigna permisos a los usuarios según el rol que desempeñan. Este modelo facilita la administración de perfiles como administradores, usuarios operacionales, encargados financieros o personal de atención al cliente, y se relaciona con el principio de menor privilegio, según el cual cada usuario debe contar solo con los permisos necesarios para cumplir sus funciones.
+
+\section{Tecnologías y herramientas de desarrollo}
+
+Las tecnologías de desarrollo corresponden a lenguajes, bibliotecas, frameworks, servicios y herramientas utilizadas para construir, ejecutar, desplegar o administrar una solución de software. En este proyecto se consideran tecnologías coherentes con una aplicación web modular, una API backend, una base de datos relacional y despliegue en contenedores.
+
+\begin{itemize}
+    \item \textbf{React.} Biblioteca de JavaScript para construir interfaces de usuario mediante componentes reutilizables.
+    \item \textbf{FastAPI.} Framework de Python para desarrollar APIs web, definir rutas, validar datos y exponer servicios REST.
+    \item \textbf{PostgreSQL.} Sistema de gestión de bases de datos relacional con soporte para transacciones, integridad referencial y consultas SQL.
+    \item \textbf{Docker.} Plataforma de contenerización que empaqueta aplicaciones y dependencias en unidades portables.
+    \item \textbf{Google Cloud Run.} Servicio administrado para ejecutar contenedores sin gestionar servidores directamente.
+    \item \textbf{GitHub.} Plataforma basada en Git para versionamiento, trazabilidad de cambios y gestión del código fuente.
+\end{itemize}
+
+\section{Estado del arte}
+
+El estado del arte en sistemas empresariales orientados a centralizar información muestra una evolución desde aplicaciones monolíticas tradicionales hacia arquitecturas con mayor separación de responsabilidades, exposición de APIs, integración entre sistemas y despliegue mediante contenedores. Esta evolución responde a la necesidad de construir soluciones mantenibles, interoperables y capaces de adaptarse a cambios en los procesos de negocio \citep{fowler2002patterns,richards2020fundamentals}.
+
+En aplicaciones de alcance inicial, el monolito modular continúa siendo una alternativa vigente porque permite organizar el sistema en módulos internos sin asumir la complejidad operacional de una arquitectura distribuida. Este enfoque es especialmente útil cuando se requiere construir un prototipo funcional, validar procesos, centralizar datos y mantener bajo control el esfuerzo de despliegue. Si posteriormente el sistema crece en volumen, usuarios o dominios funcionales, algunos módulos pueden evolucionar hacia servicios independientes.
+
+Por otra parte, las arquitecturas orientadas a servicios y microservicios son relevantes cuando existe necesidad de integrar múltiples sistemas, escalar componentes de manera independiente o permitir autonomía entre equipos. Sin embargo, su adopción exige capacidades técnicas adicionales, tales como automatización de despliegue, monitoreo, gestión de fallos, observabilidad, seguridad distribuida y gobierno de APIs \citep{newman2015building,richardson2018microservices}.
+
+En cuanto a integración de datos, la tendencia se orienta al uso de APIs, conectores, procesos automatizados de extracción y modelos de datos centralizados que permitan transformar información dispersa en una base común para consulta y reportabilidad. La calidad de datos adquiere un papel central, debido a que la utilidad de un sistema de centralización depende de la exactitud, completitud, consistencia y trazabilidad de la información incorporada \citep{iso25012,kleppmann2017designing}.
+
+Finalmente, la documentación arquitectónica mediante modelos visuales como C4 se ha consolidado como una práctica útil para comunicar soluciones de software a audiencias técnicas y no técnicas. Al representar contexto, contenedores y componentes, este enfoque facilita explicar cómo interactúan usuarios, aplicaciones, bases de datos y sistemas externos, lo cual resulta pertinente para proyectos donde la arquitectura debe ser comprendida por distintos interesados \citep{brown2018software,clements2010documenting}.
+
+\section{Síntesis del capítulo}
+
+En este capítulo se presentó el marco teórico y estado del arte asociado al desarrollo de sistemas empresariales orientados a la integración y centralización de información. Se abordaron conceptos de arquitectura de software, atributos de calidad, estilos arquitectónicos, ADD, drivers arquitectónicos, modelo C4, integración de datos, seguridad y tecnologías de desarrollo.
+
+Los antecedentes revisados establecen la base conceptual para los capítulos posteriores, donde se analiza el problema específico, se definen decisiones arquitectónicas, se describe la implementación del prototipo y se evalúan los resultados obtenidos.

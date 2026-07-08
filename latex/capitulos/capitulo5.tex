@@ -1,0 +1,178 @@
+%-------------------------------------------------------------------------------------
+\chapter{Resultados y Discusión\label{cap:cap5}}\newpage
+%-------------------------------------------------------------------------------------
+
+\paragraph{\LARGE{5. Resultados y Discusión}}
+
+\section{Resultados}
+
+\subsection{Arquitectura resultante}
+
+La principal salida del proceso de diseño arquitectónico corresponde a la definición de una arquitectura para una plataforma de centralización de información orientada a NarBus. Como resultado de las iteraciones de diseño realizadas mediante el método ADD, se obtuvo una arquitectura capaz de integrar fuentes heterogéneas de información manteniendo una estructura modular y preparada para evolucionar progresivamente.
+
+El resultado arquitectónico se documentó mediante los modelos C4 desarrollados en el Capítulo \ref{cap:cap4}. El Diagrama C4 Nivel 1, presentado en la Figura \ref{fig:c4_nivel1_contexto}, delimita la plataforma como sistema de software y evidencia su relación con usuarios internos, fuentes externas y procesos de carga de información.
+
+La arquitectura propuesta se materializa mediante un conjunto reducido de contenedores principales compuesto por un frontend web, un backend modular, una base de datos centralizada y procesos de ingesta independientes. Esta vista se presenta en la Figura \ref{fig:c4_nivel2_contenedores} y permite observar que la solución no depende de una integración directa y rígida entre cada fuente externa y cada área de negocio, sino de una capa común de servicios y persistencia.
+
+La descomposición interna del backend permitió organizar las responsabilidades del sistema en módulos funcionales y transversales, alineados con las necesidades operacionales identificadas durante el levantamiento de información. Como se observa en la Figura \ref{fig:c4_nivel3_backend}, esta organización permite separar dominios como flota, finanzas, ventas, atención al cliente, auditoría, autenticación e ingesta de datos, manteniendo una única unidad de despliegue.
+
+En conjunto, los tres niveles C4 permiten concluir que la arquitectura resultante responde al problema central identificado en NarBus: la dispersión de información entre sistemas, plataformas externas y archivos operacionales. La solución diseñada establece una estructura común para integrar datos, exponer funcionalidades a usuarios internos y mantener trazabilidad sobre los procesos de carga y consulta.
+
+\subsection{Modelo de datos conceptual}
+
+Como resultado de la descomposición funcional realizada durante el diseño arquitectónico, se obtuvo un modelo de datos conceptual capaz de representar las principales entidades de negocio identificadas durante el levantamiento realizado en NarBus.
+
+El modelo incorpora información asociada a flota, operaciones, combustible, viajes especiales, finanzas, atención al cliente y procesos de auditoría, manteniendo relaciones coherentes con los dominios funcionales definidos para la plataforma. El modelo conceptual resultante se presenta en la Figura \ref{fig:modelo_datos_conceptual}.
+
+Este resultado es relevante porque permite pasar desde una visión arquitectónica de alto nivel hacia una representación común de las entidades que deberán ser centralizadas. De esta forma, el modelo de datos actúa como punto de unión entre los requisitos levantados, la descomposición modular del backend y la posterior implementación del prototipo funcional.
+
+\subsection{Validación arquitectónica}
+
+Como resultado de la Iteración 3 se obtuvo una validación conceptual de la arquitectura propuesta mediante escenarios de calidad y una matriz de trazabilidad entre drivers arquitectónicos, decisiones de diseño y evidencia de cumplimiento.
+
+Los drivers validados corresponden a interoperabilidad, mantenibilidad, escalabilidad funcional, trazabilidad, consistencia de datos, seguridad, portabilidad de despliegue y disponibilidad operativa. La validación permitió comprobar que cada driver prioritario cuenta con al menos una decisión arquitectónica asociada, evitando que las decisiones de diseño quedaran justificadas solo de manera intuitiva.
+
+La Tabla \ref{tab:escenarios_calidad} presenta los escenarios de calidad utilizados para validar la arquitectura, mientras que la Tabla \ref{tab:trazabilidad_drivers_decisiones} resume la relación entre drivers y decisiones arquitectónicas definida en la Iteración 3.
+
+A partir de esta validación, se determinó que la arquitectura monolítica modular, combinada con procesos de ingesta independientes y una base de datos centralizada, responde adecuadamente al problema de centralización progresiva de información identificado en NarBus.
+
+\begin{longtable}{|p{4cm}|p{6cm}|p{4cm}|}
+\caption{Resumen de resultados de validación arquitectónica.}
+\label{tab:resumen_validacion_arquitectonica} \\
+\hline
+\textbf{Driver} & \textbf{Decisión principal} & \textbf{Resultado} \\ \hline
+\endfirsthead
+
+\hline
+\textbf{Driver} & \textbf{Decisión principal} & \textbf{Resultado} \\ \hline
+\endhead
+
+Interoperabilidad & Procesos de ingesta independientes para fuentes heterogéneas. & Validado conceptualmente. \\ \hline
+Mantenibilidad & Backend monolítico modular con separación lógica de responsabilidades. & Validado conceptualmente. \\ \hline
+Escalabilidad funcional & Módulos funcionales y transversales extensibles. & Validado conceptualmente. \\ \hline
+Trazabilidad & Registro de origen de datos, cargas, auditoría e inconsistencias. & Validado conceptualmente. \\ \hline
+Consistencia de datos & Validación previa a la persistencia. & Validado conceptualmente. \\ \hline
+Seguridad & Autenticación y autorización basada en roles. & Validado conceptualmente. \\ \hline
+Portabilidad & Uso de contenedores y servicios administrados. & Validado conceptualmente. \\ \hline
+
+\end{longtable}
+
+\subsection{Prototipo funcional}
+
+Como resultado de la Iteración 4 se implementó un prototipo funcional acotado al Módulo de Gestión de Flota. Este módulo fue seleccionado porque concentra desafíos representativos de la arquitectura propuesta: consulta de información operacional, consolidación de registros, cálculo de indicadores y comunicación entre frontend, backend y base de datos.
+
+El prototipo permitió consultar información asociada a buses, viajes y registros de combustible utilizando datos simulados representativos del contexto operacional de NarBus. Las vistas implementadas permitieron agrupar registros por número de máquina, visualizar patentes y rutas asociadas, consultar fichas históricas de combustible y calcular indicadores de rendimiento promedio en kilómetros por litro.
+
+Desde el punto de vista arquitectónico, el prototipo materializó una separación clara entre interfaz web, servicios REST y persistencia centralizada. La interfaz fue implementada en React, los servicios fueron desarrollados en FastAPI y la persistencia se apoyó en PostgreSQL, siguiendo la estructura definida previamente para la plataforma. Esta implementación permitió verificar que las decisiones de diseño adoptadas no solo eran consistentes a nivel conceptual, sino también implementables en un entorno funcional.
+
+El alcance del prototipo fue intencionalmente limitado. No se implementaron todos los módulos definidos en la arquitectura, ya que el propósito de esta etapa fue validar la viabilidad técnica de una parte representativa de la solución y no construir la plataforma completa. Por lo tanto, módulos como Finanzas, Ventas e Ingresos, Atención al Cliente y Viajes Especiales permanecen definidos a nivel arquitectónico para etapas futuras.
+
+\subsection{Resultados de integración}
+
+Las pruebas de integración ejecutadas sobre el prototipo permitieron validar el intercambio de información entre las principales capas de la solución. En particular, se verificó la comunicación entre la interfaz React y los servicios REST del backend, la conexión entre el backend y PostgreSQL, la recuperación de datos operacionales, la agrupación de registros de combustible y la generación de indicadores derivados de kilómetros recorridos y litros cargados.
+
+La Tabla \ref{tab:pruebas_integracion_prototipo} resume las pruebas ejecutadas durante la Iteración 4. Todas las pruebas registradas fueron aprobadas, lo que permitió demostrar que el prototipo era capaz de consultar, consolidar y presentar información operacional a partir de una estructura de datos centralizada.
+
+Estos resultados entregan evidencia práctica sobre la implementabilidad de la arquitectura. Si bien la validación arquitectónica de la Iteración 3 fue conceptual, el prototipo permitió comprobar que la separación entre contenedores, la organización modular del backend y la persistencia centralizada podían trabajar de manera integrada. En consecuencia, los resultados de integración fortalecen la validez de la propuesta al conectar los artefactos de diseño con una implementación funcional acotada.
+
+\section{Discusión}
+
+\subsection{Adecuación de la arquitectura al contexto de NarBus}
+
+Uno de los principales hallazgos obtenidos durante el levantamiento de información fue la existencia de un ecosistema tecnológico altamente fragmentado. La información requerida para la gestión operativa, financiera y administrativa de la empresa se encontraba distribuida entre múltiples sistemas independientes, plataformas externas y archivos estructurados mantenidos por distintas áreas de la organización.
+
+Durante las entrevistas realizadas se identificó que gran parte de los procesos de consolidación de información dependían de actividades manuales, donde los usuarios debían descargar reportes desde diferentes plataformas, procesarlos mediante planillas Excel y realizar cruces de información para obtener indicadores de gestión. Esta situación generaba altos tiempos de preparación de reportes, dificultades para identificar el origen de los datos y riesgos de inconsistencias entre distintas fuentes.
+
+En este contexto, la arquitectura propuesta demuestra ser adecuada para responder a las necesidades identificadas. La incorporación de procesos de ingesta independientes permite desacoplar la obtención de información desde las distintas fuentes externas, facilitando la integración progresiva de nuevos sistemas sin afectar el funcionamiento del backend principal.
+
+La utilización de una arquitectura monolítica modular también resulta coherente con las restricciones organizacionales identificadas durante el proyecto. A diferencia de arquitecturas distribuidas basadas en microservicios, la solución propuesta reduce significativamente la complejidad de despliegue, monitoreo y mantenimiento, aspecto especialmente relevante considerando que NarBus no dispone actualmente de un área informática especializada encargada de administrar múltiples servicios independientes.
+
+Asimismo, la organización interna mediante módulos funcionales permite reflejar directamente las áreas de negocio identificadas durante el levantamiento de información, tales como gestión de flota, finanzas, ventas e ingresos, viajes especiales y atención al cliente. Esta separación favorece la mantenibilidad del sistema al permitir que futuras modificaciones se concentren en áreas específicas sin afectar necesariamente al resto de la plataforma.
+
+Otro aspecto relevante corresponde a la capacidad de crecimiento de la solución. Durante el desarrollo del proyecto se constató que nuevas fuentes de información fueron apareciendo progresivamente a medida que avanzaban las reuniones con las distintas áreas de la empresa. Esta situación evidenció que el problema de integración es dinámico y que la arquitectura debía estar preparada para incorporar nuevos sistemas sin requerir rediseños significativos. La estructura modular propuesta responde adecuadamente a esta necesidad, permitiendo extender la plataforma mediante nuevos procesos de ingesta y nuevos módulos funcionales cuando sea necesario.
+
+En términos generales, los resultados obtenidos permiten concluir que la arquitectura diseñada se ajusta adecuadamente al contexto organizacional de NarBus, equilibrando simplicidad operacional, capacidad de integración y potencial de crecimiento futuro, sin introducir complejidades técnicas que excedan las capacidades actuales de la organización.
+
+\subsection{Análisis de la decisión de utilizar una arquitectura monolítica modular}
+
+Uno de los aspectos más relevantes del proceso de diseño arquitectónico correspondió a la selección del estilo arquitectónico base para la plataforma de centralización de información de NarBus. Esta decisión debía responder tanto a los atributos de calidad priorizados como a las restricciones organizacionales identificadas durante el levantamiento de información.
+
+Durante el análisis se consideraron distintas alternativas arquitectónicas, incluyendo arquitecturas monolíticas tradicionales, arquitecturas orientadas a servicios (SOA) y arquitecturas basadas en microservicios. Sin embargo, la evaluación realizada evidenció que dichas alternativas no ofrecían una relación adecuada entre beneficios y complejidad para el contexto específico de la organización.
+
+Las arquitecturas de microservicios presentan ventajas ampliamente documentadas en términos de escalabilidad independiente, aislamiento de fallos y flexibilidad tecnológica \cite{newman2015building}. No obstante, su adopción implica desafíos asociados a la administración de múltiples servicios, monitoreo distribuido, despliegue independiente, coordinación entre componentes y gestión de datos distribuidos. Estas exigencias suelen justificarse en organizaciones con equipos de desarrollo especializados y necesidades de escalabilidad elevadas.
+
+En el caso de NarBus, el principal problema identificado no corresponde a limitaciones de escalabilidad computacional, sino a la dispersión de información entre múltiples fuentes heterogéneas y a la dependencia de procesos manuales para consolidar datos operacionales y administrativos. Asimismo, durante el desarrollo del proyecto se constató que la organización no dispone actualmente de un área informática especializada dedicada a la operación y mantenimiento de sistemas distribuidos. Bajo estas condiciones, la adopción de una arquitectura basada en microservicios habría incorporado complejidad operacional adicional sin aportar beneficios proporcionales a las necesidades actuales de la empresa.
+
+Por otra parte, las arquitecturas orientadas a servicios permiten una elevada interoperabilidad entre sistemas empresariales, pero requieren mecanismos de integración, gobernanza y administración que exceden el alcance definido para este proyecto. Considerando que la plataforma se plantea inicialmente como una solución interna de bajo costo operacional, la incorporación de una infraestructura de integración compleja no resultaba consistente con las restricciones identificadas.
+
+Como resultado de esta evaluación, se optó por una arquitectura monolítica modular. Este enfoque permite mantener una única unidad de despliegue, simplificando considerablemente la instalación, operación y mantenimiento de la plataforma, al mismo tiempo que conserva una organización interna basada en módulos con responsabilidades claramente delimitadas.
+
+La modularización del backend permite separar dominios funcionales como gestión de flota, finanzas, ventas e ingresos, viajes especiales y atención al cliente, evitando que la lógica de negocio evolucione como un bloque único altamente acoplado. Esta estrategia se encuentra alineada con los principios de ocultamiento de información propuestos por Parnas \cite{parnas1972criteria}, favoreciendo la mantenibilidad y la localización de cambios dentro de áreas funcionales específicas.
+
+Los resultados obtenidos durante el diseño y validación arquitectónica sugieren que esta decisión responde adecuadamente a los principales atributos de calidad identificados para el proyecto. La estructura modular favorece la mantenibilidad al permitir incorporar cambios de manera localizada; la separación entre módulos facilita la escalabilidad funcional mediante la incorporación progresiva de nuevas áreas de negocio; y la existencia de procesos de ingesta independientes contribuye a la interoperabilidad requerida para integrar nuevas fuentes de información.
+
+No obstante, esta decisión también presenta limitaciones que deben ser consideradas en futuras etapas de evolución de la plataforma. La utilización de una única aplicación y una base de datos centralizada puede generar dificultades si el volumen de información crece significativamente o si determinadas áreas requieren patrones de escalabilidad distintos. Asimismo, un crecimiento descontrolado de los módulos podría incrementar el acoplamiento interno y dificultar el mantenimiento a largo plazo.
+
+A pesar de estas limitaciones, la evidencia obtenida durante el desarrollo del proyecto indica que la arquitectura monolítica modular representa una solución equilibrada para el contexto actual de NarBus. La propuesta permite abordar el problema principal de integración y centralización de información, manteniendo bajos costos operacionales, reduciendo la complejidad técnica y facilitando la futura evolución de la plataforma conforme aumenten las necesidades de la organización.
+
+\subsection{Beneficios de la centralización de información}
+
+Uno de los principales beneficios identificados durante el desarrollo de este trabajo corresponde a la capacidad de centralizar información proveniente de múltiples fuentes operacionales, administrativas y financieras dentro de una única plataforma de consulta.
+
+Durante el levantamiento realizado se observó que distintas áreas de NarBus operaban utilizando sistemas independientes, plataformas externas y archivos estructurados mantenidos localmente. Como consecuencia, la generación de reportes requería la recopilación manual de información desde diversas fuentes, seguida de procesos de validación, transformación y consolidación realizados principalmente mediante planillas de cálculo.
+
+Esta situación generaba una alta dependencia de procesos manuales, incrementando el tiempo requerido para obtener información útil para la toma de decisiones y aumentando el riesgo de inconsistencias entre los distintos reportes generados por la organización.
+
+La arquitectura propuesta aborda este problema mediante la incorporación de una base de datos centralizada capaz de consolidar información proveniente de sistemas heterogéneos, incluyendo APIs, archivos Excel, archivos CSV y plataformas externas. Esta estrategia permite disponer de una única fuente de consulta para los distintos módulos de la plataforma, reduciendo la necesidad de realizar cruces manuales de información entre áreas.
+
+Un beneficio adicional corresponde a la mejora de la trazabilidad de los datos. Al centralizar la información y registrar el origen de las cargas, la fecha de incorporación y los procesos utilizados durante la integración, resulta posible identificar con mayor facilidad el origen de los registros utilizados en reportes e indicadores. Esta capacidad reduce la incertidumbre asociada a los procesos manuales de consolidación observados durante el levantamiento de información.
+
+Asimismo, la centralización facilita la generación de indicadores transversales que requieren información proveniente de múltiples dominios de negocio. Por ejemplo, la relación entre datos operacionales de flota, consumo de combustible, ventas de pasajes y registros financieros puede realizarse de manera más eficiente cuando la información se encuentra almacenada bajo una estructura común.
+
+Otro aspecto relevante corresponde a la reducción de tiempos asociados a la preparación de información para reuniones operativas y gerenciales. Durante las entrevistas realizadas se identificó que algunas actividades de consolidación podían requerir varias horas de trabajo manual debido a la necesidad de descargar reportes desde distintas plataformas y reorganizar la información según los períodos requeridos para el análisis. La arquitectura propuesta permite automatizar progresivamente estos procesos, disminuyendo el esfuerzo operativo necesario para generar reportes e indicadores.
+
+Finalmente, la centralización de información establece una base tecnológica común para futuras iniciativas de análisis y apoyo a la toma de decisiones. La existencia de una única fuente consolidada de datos facilita la incorporación de nuevas herramientas de visualización, inteligencia de negocios o análisis avanzado sin necesidad de reconstruir continuamente los procesos de integración de información.
+
+En conjunto, estos beneficios permiten concluir que la centralización de información constituye uno de los principales aportes de la arquitectura propuesta, ya que aborda directamente las deficiencias identificadas durante el levantamiento y proporciona una base sólida para la evolución futura de los procesos de gestión y análisis dentro de NarBus.
+
+\subsection{Ventajas y limitaciones de la arquitectura monolítica modular}
+
+La adopción de una arquitectura monolítica modular permitió equilibrar los requerimientos funcionales y atributos de calidad identificados durante el levantamiento de información con las restricciones reales del contexto organizacional de NarBus. Los resultados obtenidos durante el diseño y validación arquitectónica evidencian que este enfoque ofrece ventajas relevantes para una organización que busca centralizar información proveniente de múltiples fuentes sin incrementar significativamente la complejidad operacional de su infraestructura tecnológica.
+
+Entre las principales ventajas destaca la simplicidad de despliegue y administración de la solución. Al ejecutarse como una única aplicación, la plataforma evita la necesidad de administrar múltiples servicios independientes, mecanismos complejos de comunicación distribuida o procesos avanzados de orquestación. Esta característica resulta especialmente relevante considerando que la organización no dispone actualmente de un área informática especializada dedicada al mantenimiento de sistemas distribuidos.
+
+Otra ventaja importante corresponde a la mantenibilidad de la solución. La organización interna mediante módulos funcionales y transversales permite aislar responsabilidades y localizar cambios dentro de dominios específicos del negocio. De esta manera, futuras modificaciones asociadas a gestión de flota, finanzas, ventas o atención al cliente pueden desarrollarse con un impacto reducido sobre el resto de la plataforma. Este enfoque se encuentra alineado con los principios de modularidad y ocultamiento de información descritos en la literatura de arquitectura de software.
+
+Asimismo, la arquitectura propuesta favorece la escalabilidad funcional. La incorporación de nuevas áreas de negocio o nuevas fuentes de información puede realizarse mediante la creación de módulos adicionales y nuevos procesos de ingesta, sin requerir modificaciones estructurales significativas en la arquitectura general del sistema. Esta característica adquiere especial relevancia considerando que durante el desarrollo del proyecto se identificaron nuevas fuentes de información de manera progresiva, evidenciando que las necesidades de integración de la organización continúan evolucionando.
+
+La utilización de una base de datos centralizada también aporta beneficios operacionales importantes, especialmente para consolidar información y facilitar consultas transversales sobre datos operacionales \citep{kleppmann2017designing,kimball2013data}. La consolidación de información en un único repositorio facilita la generación de reportes transversales, reduce la duplicidad de datos y simplifica la realización de consultas que requieren combinar información proveniente de distintas áreas de negocio. Esto permite generar indicadores consolidados de manera más eficiente que en el escenario previo, caracterizado por múltiples fuentes independientes y procesos manuales de consolidación.
+
+Sin embargo, la arquitectura seleccionada también presenta limitaciones que deben ser consideradas. Una de las principales corresponde a la dependencia de una única base de datos centralizada. Si bien esta decisión simplifica la administración y favorece la integración de información, también puede transformarse en un punto de concentración de carga a medida que aumente el volumen de datos procesados por la plataforma.
+
+Particularmente, algunos módulos como gestión de flota, combustible, ocupación y ventas podrían generar volúmenes significativamente mayores de información en comparación con áreas como atención al cliente o recursos humanos. En escenarios de crecimiento futuro, esta situación podría provocar una distribución desigual de la carga sobre la base de datos, afectando el rendimiento de determinadas consultas o procesos de actualización.
+
+Otra limitación corresponde a que todos los módulos comparten el mismo proceso de despliegue, una característica propia de las arquitecturas monolíticas que debe ser gestionada mediante disciplina modular y control de dependencias \citep{fowler2002patterns,parnas1972criteria}. Aunque esta característica simplifica la operación del sistema, también implica que modificaciones importantes en una parte de la aplicación podrían requerir el despliegue completo de la plataforma. En organizaciones con equipos de desarrollo más grandes o con necesidades de evolución independientes por área, esta característica podría transformarse en una restricción relevante.
+
+Adicionalmente, existe el riesgo de que el backend aumente progresivamente su complejidad si no se mantienen los límites definidos entre módulos. Una evolución descontrolada podría generar dependencias innecesarias entre componentes y reducir los beneficios de mantenibilidad buscados mediante la modularización inicial.
+
+A pesar de estas limitaciones, los resultados obtenidos permiten concluir que la arquitectura monolítica modular representa una solución adecuada para el estado actual de NarBus. La propuesta ofrece un equilibrio razonable entre simplicidad operacional, capacidad de integración y potencial de crecimiento, evitando la complejidad técnica y organizacional asociada a arquitecturas distribuidas más sofisticadas. Por esta razón, la decisión arquitectónica adoptada se considera consistente con los objetivos del proyecto y con las capacidades tecnológicas actualmente disponibles en la organización.
+
+\subsection{Limitaciones del prototipo}
+
+El prototipo desarrollado presenta limitaciones propias de su alcance de validación. En primer lugar, se implementó únicamente el Módulo de Gestión de Flota, por lo que no se validó técnicamente el comportamiento completo de todos los módulos funcionales definidos en la arquitectura. Áreas como Finanzas, Ventas e Ingresos, Viajes Especiales y Atención al Cliente fueron consideradas en el diseño, pero no formaron parte de la implementación funcional.
+
+En segundo lugar, los datos utilizados fueron simulados y representativos, por lo que el prototipo no incorpora todavía integraciones reales con las plataformas externas utilizadas por NarBus. Esto implica que aspectos como autenticación contra sistemas de terceros, variabilidad de formatos reales, errores de carga, latencia de servicios externos y reglas específicas de limpieza de datos deberán ser evaluados en etapas posteriores.
+
+Otra limitación corresponde al alcance parcial de los mecanismos transversales. La auditoría completa, la administración detallada de usuarios, los permisos por rol, la trazabilidad avanzada de cargas y el manejo de inconsistencias fueron considerados en el diseño arquitectónico, pero solo se verificaron parcialmente o quedaron fuera de la implementación acotada.
+
+Finalmente, la validación realizada no corresponde a una evaluación de rendimiento a gran escala. Si bien las pruebas de integración permitieron comprobar el correcto funcionamiento de los flujos implementados, no se realizaron pruebas con grandes volúmenes de datos, concurrencia elevada ni escenarios prolongados de operación. Por esta razón, la arquitectura propuesta deberá ser complementada con pruebas de carga y monitoreo en una futura etapa de implementación productiva.
+
+\subsection{Trabajo futuro}
+
+Como trabajo futuro, se propone evolucionar el prototipo mediante incrementos sucesivos. Una primera línea de trabajo consiste en integrar fuentes reales de información utilizadas por NarBus, priorizando aquellas de mayor impacto operativo, como registros de flota, combustible, ventas, viajes y gastos.
+
+Una segunda línea corresponde a extender la implementación hacia los módulos funcionales que quedaron definidos a nivel arquitectónico. Esto incluye Finanzas, Ventas e Ingresos, Viajes Especiales, Atención al Cliente y reportes gerenciales, manteniendo la separación modular definida para evitar acoplamiento progresivo entre dominios.
+
+También resulta necesario profundizar los mecanismos transversales de seguridad, auditoría y trazabilidad. En particular, se recomienda implementar control de acceso por roles, registro detallado de cargas, seguimiento del origen de los datos, historial de modificaciones y reportes de inconsistencias detectadas durante los procesos de ingesta.
+
+Finalmente, una etapa posterior debería considerar pruebas con datos reales, evaluación de rendimiento, monitoreo operacional y validación con usuarios internos de NarBus. Estas actividades permitirían ajustar la plataforma a las condiciones reales de uso, priorizar mejoras funcionales y preparar una eventual adopción progresiva dentro de la organización.

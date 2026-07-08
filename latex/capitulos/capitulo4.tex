@@ -1,0 +1,1080 @@
+%-------------------------------------------------------------------------------------
+\chapter{Descripción de Actividades Realizadas\label{cap:cap4}}\newpage
+%-------------------------------------------------------------------------------------
+\paragraph{\LARGE{4. Descripción de Actividades Realizadas}} \hfill
+
+El presente capítulo describe la aplicación de la metodología definida en el Capítulo 3 al diseño arquitectónico de una plataforma de centralización de información para NarBus. Para ello, se presenta primero la planificación general del trabajo y, posteriormente, se desarrolla la etapa preliminar de análisis y levantamiento de información. A partir de esos antecedentes, se documentan las iteraciones orientadas a definir la estructura global del sistema, descomponer internamente sus módulos, validar las decisiones arquitectónicas y preparar la implementación de un prototipo funcional.
+
+\section{Descripción del cronograma}
+
+El cronograma del proyecto se organizó de acuerdo con la metodología iterativa incremental definida en el Capítulo 3. La planificación considera una etapa preliminar de análisis y levantamiento de información, cuatro iteraciones de desarrollo arquitectónico y una actividad transversal de documentación y cierre. Esta organización permite avanzar de forma progresiva desde la comprensión del problema hasta la validación conceptual de la arquitectura y la construcción de un prototipo funcional.
+
+La planificación fue definida considerando el plazo disponible para la actividad de titulación, el alcance del proyecto y la necesidad de producir entregables verificables en cada fase. La etapa preliminar proporciona los antecedentes necesarios para identificar requisitos, restricciones y drivers arquitectónicos. Luego, las iteraciones permiten definir la estructura global del sistema, descomponer sus módulos internos, validar las decisiones adoptadas y construir un prototipo representativo. En paralelo, la documentación se mantiene como una actividad continua destinada a registrar decisiones, resultados y ajustes realizados durante el desarrollo del proyecto.
+
+En la Tabla \ref{tab:cronograma_resumido_limpio} se presenta el cronograma resumido, indicando las etapas principales, sus actividades y entregables, junto con el plazo estimado de ejecución.
+
+\vspace{2\baselineskip}
+
+\begin{longtable}{|p{0.30\textwidth}|p{0.50\textwidth}|p{0.14\textwidth}|}
+\caption{Cronograma resumido de hitos y etapas del proyecto.} \label{tab:cronograma_resumido_limpio} \\
+\hline
+\rowcolor[HTML]{ECEFF1} 
+\textbf{Etapa del Proyecto} & \textbf{Principales Entregables y Actividades} & \textbf{Plazo Estimado} \\ \hline
+\endfirsthead
+
+\hline
+\rowcolor[HTML]{ECEFF1} 
+\textbf{Etapa del Proyecto} & \textbf{Principales Entregables y Actividades} & \textbf{Plazo Estimado} \\ \hline
+\endhead
+
+\hline
+\endfoot
+
+\textbf{Etapa preliminar: Análisis y levantamiento} & Identificación del contexto operacional, fuentes de información, actores involucrados, requisitos funcionales y no funcionales, restricciones y drivers arquitectónicos iniciales. & Mes 1 \\ \hline
+
+\textbf{Iteración 1: Estructura global del sistema} & Evaluación de alternativas arquitectónicas, selección del enfoque base, definición de contenedores principales y elaboración de diagramas C4 Nivel 1 y Nivel 2. & Meses 1 a 2 \\ \hline
+
+\textbf{Iteración 2: Descomposición interna de módulos} & Definición de módulos internos, responsabilidades, interfaces, dependencias y modelo de datos asociado a las áreas de negocio consideradas. Elaboración del diagrama C4 Nivel 3. & Meses 2 a 3 \\ \hline
+
+\textbf{Iteración 3: Validación arquitectónica} & Construcción de la matriz de trazabilidad entre requisitos, drivers, decisiones arquitectónicas y criterios de validación. Revisión de coherencia entre la arquitectura y los atributos de calidad priorizados. & Mes 3 \\ \hline
+
+\textbf{Iteración 4: Prototipo funcional y pruebas} & Implementación del prototipo funcional, despliegue de componentes, pruebas de integración, pruebas de sistema y verificación de la centralización de información. & Meses 3 a 4 \\ \hline
+
+\textbf{Documentación y cierre} & Redacción del informe, elaboración de anexos, revisión de resultados, conclusiones y ajustes finales del documento. & Transversal \\ \hline
+\end{longtable}
+
+\vspace{2\baselineskip}
+
+La etapa preliminar permitió identificar el contexto operacional de NarBus, sus fuentes de datos, los actores involucrados, las restricciones del proyecto y las principales deficiencias del ecosistema tecnológico actual. Con estos antecedentes se formularon requisitos y drivers arquitectónicos que alimentan las iteraciones posteriores. La Iteración 1 define la estructura global mediante diagramas C4 Nivel 1 y Nivel 2; la Iteración 2 descompone internamente el backend y su modelo de datos; la Iteración 3 valida la coherencia entre drivers y decisiones; y la Iteración 4 materializa un prototipo funcional para verificar la implementabilidad técnica de la arquitectura.
+
+La documentación se desarrolla como una actividad transversal durante todo el proyecto, con el propósito de registrar decisiones, resultados, evidencias y ajustes necesarios para presentar una propuesta arquitectónica coherente y verificable.
+
+
+\section{Etapa preliminar: Análisis y Levantamiento de Información}
+
+Con el objetivo de comprender el contexto operacional de NarBus e identificar las necesidades que debe abordar la plataforma, se realizaron entrevistas semiestructuradas con representantes de tres áreas clave de la organización: Jefatura de Administración, Atención al Cliente y Finanzas. Este levantamiento se complementó con antecedentes internos de la empresa \citep{narbus2026manual}. A partir de ambos insumos fue posible identificar los sistemas de información utilizados, las fuentes de datos disponibles, los procesos actuales de consolidación, la información prioritaria para centralizar y las principales deficiencias del ecosistema tecnológico.
+
+El levantamiento constituye la base para identificar requisitos funcionales, requisitos no funcionales, restricciones y drivers arquitectónicos del proyecto. En particular, permitió reconocer que el desafío principal no consiste únicamente en desarrollar una nueva aplicación, sino en definir una estructura arquitectónica capaz de integrar progresivamente fuentes de datos heterogéneas, reducir la dependencia de procesos manuales y entregar una base técnica mantenible para futuras extensiones de la plataforma.
+
+\subsection{Procedimiento de levantamiento de información}
+
+El levantamiento de información se desarrolló mediante un enfoque cualitativo, orientado a comprender el funcionamiento actual de la organización y las necesidades de información de las áreas involucradas. Para ello, se utilizaron entrevistas semiestructuradas con actores internos de NarBus y revisión de antecedentes proporcionados por la empresa. Este procedimiento permitió organizar los hallazgos en dimensiones relacionadas con procesos, fuentes de datos, problemas actuales, necesidades de centralización y restricciones relevantes para el diseño arquitectónico.
+
+Las entrevistas semiestructuradas se enfocaron en identificar cómo se obtiene, consolida, valida y utiliza actualmente la información operacional, administrativa y gerencial. La revisión de antecedentes internos permitió complementar esta información con descripciones de procesos, sistemas utilizados y mecanismos disponibles para acceder a datos. A partir de ambos insumos se derivaron las deficiencias principales, los requisitos de la plataforma y los drivers arquitectónicos iniciales que guían las iteraciones de diseño.
+
+\vspace{2\baselineskip}
+
+\begin{longtable}{|p{0.22\textwidth}|p{0.44\textwidth}|p{0.25\textwidth}|}
+\caption{Dimensiones consideradas en el levantamiento de información.}
+\label{tab:dimensiones_levantamiento} \\
+\hline
+\rowcolor[HTML]{ECEFF1}
+\textbf{Dimensión} & \textbf{Propósito del análisis} & \textbf{Resultado obtenido} \\ \hline
+\endfirsthead
+
+\hline
+\rowcolor[HTML]{ECEFF1}
+\textbf{Dimensión} & \textbf{Propósito del análisis} & \textbf{Resultado obtenido} \\ \hline
+\endhead
+
+\hline
+\endfoot
+
+Procesos actuales & Comprender cómo las áreas generan, consultan y consolidan información para apoyar la operación y la gestión interna. & Identificación de procesos dependientes de planillas y consolidación manual. \\ \hline
+
+Fuentes de datos & Reconocer sistemas, archivos, plataformas externas y registros utilizados por las distintas áreas de negocio. & Catastro de fuentes internas y externas relevantes para la plataforma. \\ \hline
+
+Necesidades de información & Determinar qué datos son prioritarios para centralizar y consultar desde una solución común. & Definición de información prioritaria por área de negocio. \\ \hline
+
+Problemas y deficiencias & Identificar brechas asociadas a dispersión, duplicidad, trazabilidad y disponibilidad de información. & Síntesis de deficiencias que justifican la solución propuesta. \\ \hline
+
+Restricciones del proyecto & Reconocer condiciones técnicas, operacionales y de alcance que limitan o guían el diseño arquitectónico. & Definición de restricciones y drivers arquitectónicos iniciales. \\ \hline
+
+\end{longtable}
+
+\vspace{2\baselineskip}
+
+\subsection{Ecosistema Tecnológico Actual}
+
+El sistema principal utilizado por NarBus es SIBUS, plataforma que concentra procesos centrales del negocio asociados a viajes, buses, conductores y rutas. Para el presente proyecto, la empresa confirmó la disponibilidad de APIs de SIBUS, las cuales serán utilizadas como mecanismo formal de integración para extraer información operacional de manera estructurada.
+
+Además de SIBUS, distintas áreas de la empresa operan con fuentes de datos adicionales que actualmente no se encuentran integradas en una plataforma común. El área de Finanzas utiliza el sistema Fontana para información contable y administrativa. Para esta fuente, la integración se realizará mediante mecanismos autorizados por la empresa para la descarga y procesamiento de archivos Excel generados desde cuentas institucionales, los cuales serán posteriormente cargados en la base de datos centralizada.
+
+Por otra parte, los datos asociados a telemetría y rendimiento de flota provienen desde Scania y desde archivos Excel utilizados internamente por la organización. Los gastos de peajes se obtienen desde plataformas externas como Ruta Maipú, Ruta Sur y Survias, mientras que el área de Atención al Cliente gestiona información proveniente de plataformas externas de venta de pasajes como Pasajes Chile, Recorrido y Kupos.
+
+Esta dispersión de fuentes implica que actualmente la consolidación de información para fines administrativos, operacionales y gerenciales depende en gran medida de procesos manuales, cálculos en planillas Excel y comparación entre registros provenientes de distintos sistemas. Como consecuencia, se incrementa el tiempo requerido para generar reportes, se dificulta la trazabilidad del origen de los datos y aumenta el riesgo de inconsistencias entre áreas.
+
+La Figura \ref{fig:tecnologia_actual_narbus} sintetiza el ecosistema tecnológico actual de NarBus, destacando las fuentes de información utilizadas por las distintas áreas y la ausencia de una capa común de integración para consolidar datos de manera sistemática.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.95\linewidth]{imagenes/tecnologia actual.png}
+    \caption{Ecosistema tecnológico actual de NarBus. Fuente: elaboración propia.}
+    \label{fig:tecnologia_actual_narbus}
+\end{figure}
+
+\subsection{Mecanismos de Extracción de Datos}
+
+A partir del levantamiento realizado, se identificaron los mecanismos mediante los cuales la plataforma podrá obtener información desde las fuentes disponibles. Estos mecanismos varían según las capacidades de integración de cada sistema, el formato de los datos y las condiciones de acceso definidas por la empresa.
+
+En primer lugar, SIBUS proporcionará APIs aprobadas por la organización, las cuales permitirán extraer datos operacionales de forma directa y estructurada. Esta integración será utilizada para obtener información asociada a viajes, buses, conductores y rutas, constituyendo una de las fuentes principales para el Módulo de Gestión de Flota.
+
+En segundo lugar, para el sistema Fontana se contempla la descarga autorizada de archivos Excel generados desde cuentas institucionales de NarBus. Estos archivos serán procesados, validados y cargados posteriormente en la base de datos centralizada, con el fin de incorporar información financiera y administrativa relevante para la reportabilidad futura de la plataforma.
+
+En tercer lugar, para fuentes que entregan información mediante archivos estructurados, como planillas Excel o archivos CSV, la plataforma deberá considerar mecanismos de importación, validación y carga de datos. Este mecanismo será especialmente relevante para información de telemetría, consumo de combustible y otros registros operacionales utilizados actualmente por la empresa.
+
+Finalmente, para plataformas externas que no disponen inicialmente de APIs formales, como algunos portales de peajes o sistemas externos de venta de pasajes, se contempla una integración progresiva mediante conectores específicos, procesos automatizados autorizados o mecanismos de carga estructurada, siempre de acuerdo con la factibilidad técnica y las condiciones de acceso de cada fuente.
+
+\subsection{Información a Centralizar}
+
+A partir de las entrevistas realizadas, se identificó información prioritaria para centralizar en la plataforma. La Tabla \ref{tab:informacion_centralizar} organiza dicha información según las principales áreas de negocio involucradas.
+
+\vspace{2\baselineskip}
+
+\begin{longtable}{|l|p{10cm}|}
+\caption{Información a centralizar por área de negocio.} \label{tab:informacion_centralizar} \\
+\hline
+\rowcolor[HTML]{ECEFF1}
+\textbf{Área} & \textbf{Información a centralizar} \\ \hline
+\endfirsthead
+
+\hline
+\rowcolor[HTML]{ECEFF1}
+\textbf{Área} & \textbf{Información a centralizar} \\ \hline
+\endhead
+
+\hline
+\endfoot
+
+Flota y Operaciones & Consumo y rendimiento de combustible, kilómetros recorridos, rutas recorridas, ocupación de flota por servicio, información de buses y conductores asociados. \\ \hline
+Ventas & Venta de pasajes por ruta, rendimiento de rutas e información proveniente de plataformas externas de venta. \\ \hline
+Finanzas & Ingresos y egresos, gastos de peajes, gastos generales e información administrativa proveniente de Fontana. \\ \hline
+Atención al Cliente & Reclamos, consultas, registros de atención y retroalimentación entregada por usuarios del servicio. \\ \hline
+Servicios Adicionales & Ingresos generados por baños, encomiendas y encargos. \\ \hline
+\end{longtable}
+
+\vspace{2\baselineskip}
+
+La información priorizada evidencia que la plataforma debe ser capaz de integrar datos provenientes de fuentes heterogéneas, incluyendo APIs, archivos Excel, archivos CSV, sistemas administrativos y plataformas externas. Por esta razón, el diseño arquitectónico debe considerar mecanismos de ingesta flexibles, validación de datos, trazabilidad del origen de la información y una estructura modular que permita incorporar nuevas áreas funcionales de manera progresiva.
+
+\subsection{Principales Deficiencias Identificadas}
+
+El levantamiento permitió identificar deficiencias críticas que justifican el diseño de la plataforma propuesta.
+
+En primer lugar, existe una alta dependencia de procesos manuales para la consolidación de información. La generación de reportes gerenciales requiere actualmente la intervención de distintas áreas, el uso de planillas Excel y la comparación manual entre registros provenientes de múltiples sistemas. Esto incrementa el tiempo necesario para producir información útil para la toma de decisiones.
+
+En segundo lugar, la empresa no dispone de una visión integrada de su operación. La información relevante para evaluar rendimiento de buses, rutas, combustible, peajes, ventas y otros procesos se encuentra distribuida entre SIBUS, Fontana, Scania, archivos internos y plataformas externas, sin una capa común que permita centralizarla de manera sistemática.
+
+En tercer lugar, la dispersión de datos dificulta la trazabilidad de la información. Al consolidar registros manualmente, no siempre queda claramente identificado el origen de cada dato, la fecha de extracción, el proceso mediante el cual fue cargado o las transformaciones aplicadas antes de su uso en reportes.
+
+En cuarto lugar, existen riesgos de inconsistencia entre fuentes. Una misma entidad operacional, como un bus, una ruta o un conductor, puede aparecer en distintas fuentes con formatos, identificadores o niveles de completitud diferentes. Esto puede generar duplicidades, registros incompletos o errores en los reportes consolidados.
+
+En conjunto, estas deficiencias evidencian la necesidad de diseñar una arquitectura que permita centralizar información, integrar fuentes heterogéneas, organizar responsabilidades, incorporar progresivamente nuevas áreas funcionales, validar datos y mantener trazabilidad sobre los procesos de ingesta y consolidación.
+
+\subsection{Criterios para la derivación de requisitos}
+
+A partir del levantamiento realizado, los requisitos de la plataforma se derivaron mediante un análisis cualitativo de las entrevistas y de las deficiencias identificadas en el ecosistema tecnológico actual. Para ello, las necesidades detectadas se agruparon según tres criterios: capacidades funcionales requeridas por los usuarios, restricciones del contexto operacional y atributos de calidad necesarios para la arquitectura.
+
+En primer lugar, las necesidades asociadas a acciones esperadas por los usuarios o procesos internos fueron clasificadas como requisitos funcionales. Por ejemplo, la necesidad de consultar información consolidada derivó en requisitos asociados a búsqueda, filtrado, visualización de indicadores y generación de reportes.
+
+En segundo lugar, las dificultades relacionadas con dispersión de fuentes, formatos heterogéneos y dependencia de planillas fueron utilizadas para identificar requisitos vinculados a integración, importación de archivos, validación de datos y trazabilidad.
+
+Finalmente, las condiciones que afectan la estructura técnica de la solución fueron clasificadas como requisitos no funcionales. Entre ellas se consideran mantenibilidad, interoperabilidad, escalabilidad funcional, seguridad, consistencia de datos y portabilidad de despliegue.
+
+Este procedimiento permitió transformar los hallazgos del levantamiento en requisitos trazables hacia las decisiones arquitectónicas posteriores.
+
+\vspace{2\baselineskip}
+
+\begin{longtable}{|p{3.2cm}|p{7.2cm}|p{3.8cm}|}
+\caption{Restricciones identificadas para el diseño de la plataforma.}
+\label{tab:restricciones_etapa1} \\
+\hline
+\rowcolor[HTML]{ECEFF1}
+\textbf{Tipo de restricción} & \textbf{Descripción} & \textbf{Implicancia arquitectónica} \\ \hline
+\endfirsthead
+
+\hline
+\rowcolor[HTML]{ECEFF1}
+\textbf{Tipo de restricción} & \textbf{Descripción} & \textbf{Implicancia arquitectónica} \\ \hline
+\endhead
+
+\hline
+\endfoot
+
+Técnica & La integración con SIBUS debe realizarse mediante APIs autorizadas por la organización. & Definir conectores o servicios de integración que consuman interfaces formales. \\ \hline
+
+Técnica & Algunas fuentes entregan información mediante archivos Excel o CSV, en lugar de APIs disponibles de forma inmediata. & Incorporar mecanismos de importación, validación y carga de archivos estructurados. \\ \hline
+
+Operacional & La información se encuentra distribuida entre áreas y sistemas con distintos formatos y niveles de completitud. & Considerar validaciones de consistencia, trazabilidad del origen de los datos y centralización progresiva. \\ \hline
+
+De alcance & El proyecto busca diseñar la arquitectura e implementar un prototipo funcional acotado, no una plataforma productiva completa. & Priorizar módulos y flujos representativos que permitan validar técnicamente la arquitectura. \\ \hline
+
+De despliegue & La solución debe considerar alternativas de bajo costo y de operación simple para una etapa inicial. & Favorecer una arquitectura modular y portable, compatible con despliegue contenerizado o servicios administrados. \\ \hline
+
+De evolución & La plataforma debe permitir incorporar nuevas fuentes, áreas funcionales y reportes en etapas posteriores. & Diseñar módulos con responsabilidades separadas y mecanismos de integración extensibles. \\ \hline
+
+\end{longtable}
+
+\vspace{2\baselineskip}
+
+\begin{longtable}{|p{5cm}|p{5cm}|p{4cm}|}
+\caption{Relación entre deficiencias identificadas y requisitos derivados.}
+\label{tab:deficiencias_requisitos} \\
+\hline
+\textbf{Deficiencia identificada} & \textbf{Necesidad derivada} & \textbf{Requisitos asociados} \\ \hline
+\endfirsthead
+
+\hline
+\textbf{Deficiencia identificada} & \textbf{Necesidad derivada} & \textbf{Requisitos asociados} \\ \hline
+\endhead
+
+Información distribuida en múltiples fuentes & Integrar y centralizar datos heterogéneos & RF-03, RF-04, RF-06, RNF-02 \\ \hline
+
+Procesos manuales de consolidación & Reducir intervención manual y apoyar reportabilidad & RF-07, RF-08, RF-10, RF-11 \\ \hline
+
+Dificultad para identificar origen de datos & Mantener trazabilidad de cargas y registros & RF-09, RF-13, RNF-05 \\ \hline
+
+Riesgo de duplicidades e inconsistencias & Validar datos antes de incorporarlos a la base centralizada & RF-05, RNF-06 \\ \hline
+
+Necesidad de evolución futura & Incorporar nuevas fuentes y módulos sin rediseñar la plataforma & RF-12, RNF-03, RNF-04 \\ \hline
+
+Acceso diferenciado por áreas & Controlar permisos según roles organizacionales & RF-01, RF-02, RNF-01 \\ \hline
+
+\end{longtable}
+
+\vspace{2\baselineskip}
+
+Los antecedentes recopilados también permitieron definir un conjunto inicial de drivers arquitectónicos. Estos drivers resumen las condiciones que influyen directamente en las decisiones de diseño y sirven como entrada para la Iteración 1, donde se selecciona la estructura global de la plataforma.
+
+\vspace{2\baselineskip}
+
+\begin{longtable}{|p{3.6cm}|p{7.4cm}|p{3.2cm}|}
+\caption{Drivers arquitectónicos iniciales derivados del levantamiento.}
+\label{tab:drivers_iniciales_etapa1} \\
+\hline
+\rowcolor[HTML]{ECEFF1}
+\textbf{Driver arquitectónico} & \textbf{Fundamento en el levantamiento} & \textbf{Impacto en el diseño} \\ \hline
+\endfirsthead
+
+\hline
+\rowcolor[HTML]{ECEFF1}
+\textbf{Driver arquitectónico} & \textbf{Fundamento en el levantamiento} & \textbf{Impacto en el diseño} \\ \hline
+\endhead
+
+\hline
+\endfoot
+
+Interoperabilidad & Existen múltiples fuentes de información, incluyendo APIs, archivos estructurados, sistemas administrativos y plataformas externas. & Definir una arquitectura capaz de integrar fuentes heterogéneas mediante servicios de ingesta y conectores. \\ \hline
+
+Mantenibilidad & La plataforma debe evolucionar progresivamente e incorporar nuevas áreas funcionales sin afectar el sistema completo. & Organizar la solución en módulos con responsabilidades claras y bajo acoplamiento. \\ \hline
+
+Trazabilidad & La consolidación manual dificulta identificar origen, fecha, responsable y mecanismo de incorporación de los datos. & Registrar metadatos de carga, origen de información y acciones relevantes sobre los datos. \\ \hline
+
+Consistencia de datos & Las fuentes presentan formatos e identificadores diferentes, lo que puede generar duplicidades o registros incompletos. & Incorporar validaciones antes de almacenar información en la base centralizada. \\ \hline
+
+Seguridad de acceso & La información centralizada será utilizada por distintas áreas de la organización con responsabilidades diferenciadas. & Considerar autenticación, autorización por roles y control de acceso a funcionalidades. \\ \hline
+
+Portabilidad de despliegue & El proyecto requiere una solución inicial de bajo costo y operación simple. & Favorecer componentes desplegables en contenedores o servicios administrados. \\ \hline
+
+\end{longtable}
+
+\vspace{2\baselineskip}
+
+\subsection{Requisitos identificados}
+
+A partir del análisis realizado se identificaron requisitos funcionales y no funcionales para la plataforma de centralización de información de NarBus. Los requisitos funcionales representan las capacidades que el sistema debe entregar a los usuarios o procesos internos, mientras que los requisitos no funcionales describen atributos de calidad y restricciones relevantes para el diseño arquitectónico.
+
+Los requisitos presentados en esta sección corresponden a la plataforma objetivo. Por lo tanto, no todos son implementados en el prototipo funcional desarrollado en este trabajo. La selección de requisitos considerados en el prototipo se presenta posteriormente, en la sección correspondiente a su implementación y evaluación.
+
+\subsubsection*{\textbf{Requisitos Funcionales}}
+
+Los requisitos funcionales describen las capacidades y servicios que la plataforma debe proporcionar para satisfacer las necesidades operacionales y de gestión de información identificadas durante el levantamiento realizado.
+
+\vspace{2\baselineskip}
+\begin{longtable}{|p{1.4cm}|p{3.4cm}|p{8.2cm}|p{1.8cm}|}
+\caption{Especificación de requisitos funcionales de la plataforma.}
+\label{tab:requisitos_funcionales} \\
+
+\hline
+\textbf{ID} & \textbf{Nombre} & \textbf{Descripción} & \textbf{Prioridad} \\ \hline
+\endfirsthead
+
+\hline
+\textbf{ID} & \textbf{Nombre} & \textbf{Descripción} & \textbf{Prioridad} \\ \hline
+\endhead
+
+RF-01 & Autenticación de usuarios & El sistema debe permitir el acceso de usuarios autorizados mediante credenciales institucionales o cuentas registradas. & Alta \\ \hline
+
+RF-02 & Gestión de usuarios y roles & El sistema debe permitir administrar usuarios, roles y permisos diferenciados según las funciones de cada área de la organización. & Alta \\ \hline
+
+RF-03 & Integración con fuentes mediante APIs & El sistema debe permitir la integración con fuentes que dispongan de APIs autorizadas, como SIBUS u otros sistemas que puedan incorporarse en el futuro. & Alta \\ \hline
+
+RF-04 & Importación de archivos estructurados & El sistema debe permitir cargar información desde archivos Excel o CSV provenientes de fuentes internas o externas de la empresa. & Alta \\ \hline
+
+RF-05 & Validación de datos ingresados o importados & El sistema debe validar estructura, formato, campos obligatorios y consistencia mínima de los datos antes de incorporarlos a la base centralizada. & Alta \\ \hline
+
+RF-06 & Centralización de información operacional & El sistema debe almacenar información operacional proveniente de distintas áreas de negocio, permitiendo su consulta desde una plataforma común. & Alta \\ \hline
+
+RF-07 & Consulta, búsqueda y filtrado de información & El sistema debe permitir buscar, filtrar y visualizar información centralizada según criterios definidos por los usuarios, como fechas, rutas, buses, conductores, áreas o tipos de registro. & Alta \\ \hline
+
+RF-08 & Visualización de indicadores & El sistema debe presentar indicadores resumidos que apoyen el análisis operacional, administrativo y gerencial de la empresa. & Media \\ \hline
+
+RF-09 & Trazabilidad de datos & El sistema debe registrar información sobre el origen de los datos, fecha de carga, usuario o proceso responsable y mecanismo de incorporación utilizado. & Alta \\ \hline
+
+RF-10 & Exportación de información & El sistema debe permitir exportar información consultada en formatos estructurados para análisis, respaldo o reportabilidad interna. & Media \\ \hline
+
+RF-11 & Generación de reportes consolidados & El sistema debe permitir generar reportes a partir de información proveniente de distintas fuentes y áreas de negocio. & Alta \\ \hline
+
+RF-12 & Integración progresiva de nuevas fuentes & El sistema debe permitir incorporar nuevas fuentes de datos o áreas funcionales sin modificar de forma significativa los módulos existentes. & Alta \\ \hline
+
+RF-13 & Auditoría de acciones & El sistema debe registrar acciones relevantes realizadas por los usuarios, tales como cargas de datos, modificaciones, consultas críticas o cambios administrativos. & Media \\ \hline
+
+RF-14 & Gestión de respaldos & El sistema debe considerar mecanismos de respaldo de la información centralizada, de acuerdo con las políticas operacionales definidas por la organización. & Media \\ \hline
+
+\end{longtable}
+\vspace{2\baselineskip}
+
+\subsubsection*{\textbf{Requisitos No Funcionales}}
+
+Los requisitos no funcionales describen atributos de calidad, restricciones y características arquitectónicas que condicionan el diseño de la plataforma, definiendo aspectos como interoperabilidad, mantenibilidad, seguridad y trazabilidad.
+
+\vspace{2\baselineskip}
+
+\begin{longtable}{|p{1.4cm}|p{3.4cm}|p{8.2cm}|p{1.8cm}|}
+\caption{Especificación de requisitos no funcionales de la plataforma.}
+\label{tab:requisitos_no_funcionales} \\
+
+\hline
+\textbf{ID} & \textbf{Nombre} & \textbf{Descripción} & \textbf{Prioridad} \\ \hline
+\endfirsthead
+
+\hline
+\textbf{ID} & \textbf{Nombre} & \textbf{Descripción} & \textbf{Prioridad} \\ \hline
+\endhead
+
+RNF-01 & Seguridad de acceso & La plataforma debe proteger el acceso mediante autenticación, autorización por roles y comunicación segura entre cliente y servidor. & Alta \\ \hline
+
+RNF-02 & Interoperabilidad & La arquitectura debe permitir la integración con fuentes heterogéneas, incluyendo APIs, archivos Excel, archivos CSV, sistemas administrativos y plataformas externas. & Alta \\ \hline
+
+RNF-03 & Mantenibilidad & La arquitectura debe organizar el sistema en módulos con responsabilidades claras, reduciendo el impacto de cambios sobre otras partes de la plataforma. & Alta \\ \hline
+
+RNF-04 & Escalabilidad funcional & La arquitectura debe permitir incorporar nuevas fuentes de información, módulos o áreas de negocio de manera progresiva, sin requerir un rediseño completo del sistema. & Alta \\ \hline
+
+RNF-05 & Trazabilidad & La plataforma debe conservar información sobre el origen, fecha de carga, responsable y mecanismo de incorporación de los datos centralizados. & Alta \\ \hline
+
+RNF-06 & Consistencia de datos & La plataforma debe aplicar validaciones que reduzcan duplicidades, registros incompletos o inconsistencias entre fuentes. & Alta \\ \hline
+
+RNF-07 & Disponibilidad operativa & La plataforma debe estar disponible durante la jornada laboral de la organización, considerando mecanismos de despliegue y recuperación acordes a una solución interna de bajo costo. & Media \\ \hline
+
+RNF-08 & Rendimiento básico & Las consultas principales de la plataforma deben responder en tiempos aceptables para uso operativo bajo condiciones normales de carga. & Media \\ \hline
+
+RNF-09 & Portabilidad de despliegue & La solución debe poder ejecutarse en entornos contenerizados o administrados, facilitando su despliegue en infraestructura de bajo costo y reduciendo dependencia del ambiente local. & Media \\ \hline
+
+RNF-10 & Usabilidad & La interfaz debe permitir que usuarios administrativos y operacionales consulten información relevante sin requerir conocimientos técnicos avanzados. & Media \\ \hline
+
+\end{longtable}
+\vspace{2\baselineskip}
+
+Como resultado de la etapa preliminar se obtiene una base de análisis suficiente para iniciar el diseño arquitectónico de la plataforma. Los principales productos de esta etapa corresponden al reconocimiento del ecosistema tecnológico actual, la identificación de fuentes de datos, la definición de información prioritaria a centralizar, la síntesis de deficiencias, la formulación de restricciones, la derivación de requisitos funcionales y no funcionales, y la identificación inicial de drivers arquitectónicos. Estos elementos constituyen la entrada directa para la Iteración 1, en la cual se define la estructura global del sistema y se establecen las primeras decisiones arquitectónicas de la solución.
+
+\vspace{2\baselineskip}
+
+\section{Iteración 1: Estructura Global del Sistema}
+
+En coherencia con la metodología iterativa incremental definida para el proyecto, esta primera iteración produce el primer incremento arquitectónico de la solución. Dicho incremento no corresponde a una funcionalidad implementada en código, sino a un conjunto de artefactos de diseño que permiten establecer la base conceptual del sistema.
+
+A partir de los requisitos, restricciones y drivers arquitectónicos identificados en la etapa de levantamiento, se define la estructura global de la plataforma mediante diagramas C4 Nivel 1 y Nivel 2, junto con las decisiones arquitectónicas fundacionales que serán refinadas en las iteraciones posteriores.
+
+Desde la perspectiva del método ADD adaptado, esta iteración aborda cuatro actividades principales: identificación de drivers, selección del elemento a diseñar, elección de conceptos de diseño y asignación de responsabilidades. En esta iteración, el elemento seleccionado corresponde al sistema completo, dado que el objetivo es definir la arquitectura a nivel macro antes de avanzar hacia la descomposición interna de módulos.
+
+\subsection{Entrada y alcance de la iteración}
+
+La Iteración 1 utiliza como entrada los resultados obtenidos en la etapa de análisis y levantamiento de información. Estos resultados permiten transformar los hallazgos del contexto organizacional en elementos concretos para el diseño arquitectónico. En particular, se consideran los requisitos funcionales y no funcionales, las restricciones del proyecto, las deficiencias identificadas y los drivers arquitectónicos iniciales.
+
+El alcance de esta iteración se limita a definir la estructura global de la solución. Por lo tanto, no se busca todavía especificar la lógica interna de cada módulo ni el detalle del modelo de datos, sino establecer los límites del sistema, sus actores, las fuentes externas de información, los contenedores principales y las decisiones arquitectónicas fundacionales.
+
+\vspace{2\baselineskip}
+
+\begin{longtable}{|p{0.28\textwidth}|p{0.40\textwidth}|p{0.23\textwidth}|}
+\caption{Entradas utilizadas en la Iteración 1.}
+\label{tab:entradas_iteracion1} \\
+\hline
+\rowcolor[HTML]{ECEFF1}
+\textbf{Entrada} & \textbf{Uso dentro de la iteración} & \textbf{Resultado esperado} \\ \hline
+\endfirsthead
+
+\hline
+\rowcolor[HTML]{ECEFF1}
+\textbf{Entrada} & \textbf{Uso dentro de la iteración} & \textbf{Resultado esperado} \\ \hline
+\endhead
+
+\hline
+\endfoot
+
+Requisitos funcionales críticos & Identificar capacidades que condicionan la estructura general del sistema, tales como integración, validación, centralización y reportabilidad. & Definición de contenedores y responsabilidades principales. \\ \hline
+
+Requisitos no funcionales & Priorizar atributos de calidad que influyen en la selección del estilo arquitectónico. & Selección de criterios de evaluación arquitectónica. \\ \hline
+
+Restricciones del proyecto & Considerar condiciones técnicas, operacionales, de alcance y despliegue que limitan las alternativas viables. & Descarte de alternativas sobredimensionadas o poco coherentes con el contexto. \\ \hline
+
+Drivers arquitectónicos iniciales & Guiar las decisiones de diseño de mayor impacto sobre la solución. & Justificación de decisiones arquitectónicas fundacionales. \\ \hline
+
+Deficiencias identificadas & Relacionar problemas actuales con necesidades que debe resolver la arquitectura propuesta. & Trazabilidad entre problema, requisitos y estructura global. \\ \hline
+
+\end{longtable}
+
+\vspace{2\baselineskip}
+
+\subsection{Identificación de Drivers}
+
+Los drivers arquitectónicos que guían esta iteración se derivan directamente de los requisitos, restricciones y deficiencias identificadas durante la etapa preliminar de análisis y levantamiento de información. Para efectos del diseño, se organizan en tres categorías: restricciones de diseño, atributos de calidad priorizados y requerimientos funcionales críticos. Esta clasificación permite que la selección arquitectónica no dependa únicamente de preferencias tecnológicas, sino de condiciones trazables al problema y al contexto de NarBus.
+
+\begin{itemize}
+    \item \textbf{Integración con SIBUS:} la plataforma debe considerar integración con SIBUS mediante APIs aprobadas y provistas por la organización.
+    \item \textbf{Extracción desde Fontana:} la información financiera proveniente de Fontana será obtenida mediante mecanismos autorizados por NarBus para descargar y procesar archivos Excel generados desde cuentas institucionales.
+    \item \textbf{Importación de archivos estructurados:} la plataforma debe considerar mecanismos de importación de archivos Excel y CSV para fuentes como telemetría, combustible y otros registros operacionales.
+    \item \textbf{Integración progresiva:} la integración con plataformas externas de peajes, ventas u otros sistemas deberá incorporarse de forma gradual, según la factibilidad técnica y las condiciones de acceso de cada fuente.
+    \item \textbf{Infraestructura de bajo costo:} la solución debe considerar alternativas de despliegue acordes a una plataforma interna, evitando infraestructura compleja o costosa en etapas iniciales.
+    \item \textbf{Equipo de desarrollo reducido:} el proyecto será desarrollado por un único estudiante, por lo que la arquitectura debe evitar complejidad operacional innecesaria.
+\end{itemize}
+
+Los atributos de calidad priorizados, derivados de los requisitos no funcionales identificados, se presentan en la Tabla \ref{tab:atributos_priorizados}.
+
+\vspace{2\baselineskip}
+
+\begin{longtable}{|p{3.5cm}|p{2.5cm}|p{8cm}|}
+\caption{Atributos de calidad priorizados para la Iteración 1.}
+\label{tab:atributos_priorizados} \\
+\hline
+\textbf{Atributo de calidad} & \textbf{RNF asociado} & \textbf{Justificación} \\ \hline
+\endfirsthead
+
+\hline
+\textbf{Atributo de calidad} & \textbf{RNF asociado} & \textbf{Justificación} \\ \hline
+\endhead
+
+Interoperabilidad & RNF-02 & La plataforma debe integrar datos provenientes de fuentes heterogéneas, incluyendo APIs, archivos Excel, archivos CSV, sistemas administrativos y plataformas externas. \\ \hline
+
+Mantenibilidad & RNF-03 & La arquitectura debe organizar el sistema en módulos con responsabilidades claras, permitiendo cambios localizados y reduciendo el impacto sobre otras partes de la plataforma. \\ \hline
+
+Escalabilidad funcional & RNF-04 & La solución debe permitir incorporar nuevas fuentes de información, módulos o áreas de negocio de manera progresiva, sin requerir un rediseño completo del sistema. \\ \hline
+
+Trazabilidad & RNF-05 & La plataforma debe conservar información sobre el origen, fecha de carga, responsable y mecanismo de incorporación de los datos centralizados. \\ \hline
+
+Consistencia de datos & RNF-06 & La integración de fuentes heterogéneas requiere validaciones que reduzcan duplicidades, registros incompletos o inconsistencias entre fuentes. \\ \hline
+
+Seguridad & RNF-01 & El acceso a la información debe protegerse mediante autenticación, autorización por roles y comunicación segura entre cliente y servidor. \\ \hline
+
+Disponibilidad operativa & RNF-07 & La plataforma debe estar disponible durante la jornada laboral de la organización, considerando mecanismos de despliegue y recuperación acordes a una solución interna de bajo costo. \\ \hline
+
+Portabilidad de despliegue & RNF-09 & La solución debe poder ejecutarse en entornos contenerizados o administrados, facilitando su despliegue y reduciendo dependencia del ambiente local. \\ \hline
+
+\end{longtable}
+
+\vspace{2\baselineskip}
+A partir de esta priorización, los atributos de interoperabilidad, mantenibilidad, escalabilidad funcional y trazabilidad fueron considerados como los principales criterios de evaluación arquitectónica. En consecuencia, las alternativas de diseño fueron analizadas según su capacidad para integrar fuentes heterogéneas, permitir evolución progresiva, mantener separación de responsabilidades y conservar información sobre el origen de los datos.
+
+Los requerimientos funcionales críticos que tienen mayor impacto sobre la estructura global del sistema son RF-03, RF-04, RF-05, RF-06, RF-09, RF-11 y RF-12. Estos requisitos condicionan directamente los mecanismos de integración, importación, validación, centralización, trazabilidad, reportabilidad e incorporación progresiva de nuevas fuentes de información.
+
+En particular, la integración mediante APIs, la importación de archivos estructurados, la validación de datos, la centralización de información operacional y la trazabilidad de cargas determinan la necesidad de una arquitectura modular, mantenible, interoperable y preparada para evolucionar progresivamente.
+\subsection{Selección del Elemento}
+
+En esta primera iteración se toma el sistema completo como unidad de análisis, ya que el objetivo es definir su estructura global antes de profundizar en la descomposición interna de componentes específicos.
+
+Esta decisión es coherente con el enfoque iterativo incremental del proyecto, ya que permite construir primero un incremento arquitectónico general que será refinado posteriormente. Asimismo, se alinea con el método ADD adaptado, debido a que la primera descomposición arquitectónica debe partir desde el sistema como un todo, identificando sus límites, actores, fuentes externas de información y principales contenedores.
+
+\subsection{Elección de Conceptos de Diseño}
+
+A partir de los drivers identificados, se evaluaron los estilos arquitectónicos descritos en el Capítulo 2, considerando su adecuación al contexto de NarBus y a las restricciones del proyecto.
+
+Para realizar esta evaluación se consideraron cuatro alternativas principales: arquitectura monolítica tradicional, arquitectura monolítica modular, arquitectura orientada a servicios y arquitectura de microservicios. La comparación se realizó en función de los atributos de calidad priorizados y de las restricciones de alcance, costo y equipo de desarrollo identificadas previamente.
+
+\vspace{2\baselineskip}
+
+\begingroup
+\small
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.15}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{0.20\textwidth}|>{\raggedright\arraybackslash}p{0.30\textwidth}|>{\raggedright\arraybackslash}p{0.30\textwidth}|>{\raggedright\arraybackslash}p{0.12\textwidth}|}
+\caption{Evaluación de alternativas arquitectónicas para la Iteración 1.}
+\label{tab:evaluacion_alternativas_iteracion1} \\
+\hline
+\rowcolor[HTML]{ECEFF1}
+\textbf{Alternativa} & \textbf{Ventajas para el proyecto} & \textbf{Limitaciones identificadas} & \textbf{Decisión} \\ \hline
+\endfirsthead
+
+\hline
+\rowcolor[HTML]{ECEFF1}
+\textbf{Alternativa} & \textbf{Ventajas para el proyecto} & \textbf{Limitaciones identificadas} & \textbf{Decisión} \\ \hline
+\endhead
+
+\hline
+\endfoot
+
+Monolítica tradicional & Ofrece simplicidad inicial de desarrollo, despliegue y pruebas. & No establece por sí misma límites internos claros entre dominios funcionales, lo que puede aumentar el acoplamiento futuro. & Descartada \\ \hline
+
+Monolítica modular & Mantiene simplicidad operacional y permite organizar la lógica interna en módulos con responsabilidades delimitadas. & Requiere disciplina de diseño para evitar dependencias innecesarias entre módulos. & Seleccionada \\ \hline
+
+Orientada a servicios & Favorece integración entre sistemas heterogéneos y separación entre capacidades de negocio. & Requiere mayor infraestructura, gobierno de servicios y coordinación técnica que exceden el alcance del prototipo. & Descartada \\ \hline
+
+Microservicios & Permite independencia de despliegue, escalabilidad granular y autonomía tecnológica. & Introduce complejidad distribuida, monitoreo, observabilidad y gestión de datos entre servicios. & Descartada \\ \hline
+
+Cliente-servidor & Separa la interfaz de usuario de la lógica de negocio y facilita la comunicación mediante API. & Corresponde principalmente a un patrón de interacción, no a una organización interna completa del sistema. & Complementaria \\ \hline
+
+\end{longtable}
+\endgroup
+
+\vspace{2\baselineskip}
+
+La arquitectura monolítica tradicional fue descartada como alternativa principal debido a que, si bien ofrece simplicidad inicial de desarrollo y despliegue, no establece por sí misma mecanismos explícitos para controlar la modularidad interna a medida que el sistema crece. En el contexto de NarBus, donde se proyecta la incorporación progresiva de nuevos módulos operacionales, este enfoque podría aumentar el acoplamiento entre funcionalidades y dificultar la mantenibilidad de la plataforma.
+
+La arquitectura orientada a servicios (SOA) fue descartada como enfoque principal porque, si bien favorece la interoperabilidad entre sistemas heterogéneos, puede requerir mecanismos de gobernanza, contratos de servicios, infraestructura de integración y coordinación técnica que exceden el alcance actual del proyecto. Considerando que el desarrollo será realizado por un único desarrollador y que se busca mantener bajo costo operacional inicial, este enfoque resulta sobredimensionado para la etapa actual.
+
+La arquitectura de microservicios también fue descartada como arquitectura base. Aunque ofrece independencia de despliegue, escalabilidad granular y flexibilidad tecnológica, su adopción introduce complejidades asociadas a comunicación distribuida, observabilidad, monitoreo, despliegue, gestión de datos distribuidos y coordinación operacional. Estas exigencias resultan desproporcionadas para el tamaño del equipo, el alcance del prototipo y las restricciones de infraestructura del proyecto.
+
+La arquitectura cliente-servidor se considera adecuada como patrón de interacción entre frontend y backend, dado que permite separar la interfaz de usuario de la lógica de procesamiento. Sin embargo, no se adopta como estilo arquitectónico principal, ya que no prescribe cómo organizar internamente la lógica de negocio ni cómo estructurar los módulos requeridos para soportar mantenibilidad y escalabilidad funcional.
+
+Por estas razones, se seleccionó la arquitectura monolítica modular como base del sistema. Este enfoque permite desplegar la solución como una única unidad de software, manteniendo al mismo tiempo una organización interna basada en módulos con responsabilidades claramente delimitadas, decisión coherente con los principios de modularidad, control de acoplamiento y separación por dominios de negocio \citep{parnas1972criteria,fowler2002patterns,evans2003domain}. Su adopción permite combinar simplicidad operacional, bajo costo de despliegue y separación lógica de responsabilidades, lo que resulta coherente con las restricciones del proyecto y con los atributos de calidad priorizados.
+
+En el contexto de NarBus, la arquitectura monolítica modular permite estructurar la plataforma en módulos alineados con áreas o capacidades del negocio, tales como seguridad, ingesta de datos, gestión de flota, reportabilidad y administración del sistema. De esta manera, la solución puede evolucionar progresivamente sin requerir una infraestructura distribuida compleja desde las primeras etapas del proyecto.
+
+La decisión arquitectónica principal de esta iteración consiste, por tanto, en adoptar una arquitectura monolítica modular, complementada con un patrón cliente-servidor para separar la interfaz web del backend, una base de datos centralizada para consolidar la información y procesos de ingesta independientes para aislar la integración con fuentes externas. Esta combinación permite responder a los drivers de interoperabilidad, mantenibilidad, trazabilidad, consistencia y portabilidad sin introducir la complejidad propia de arquitecturas distribuidas.
+
+La Tabla \ref{tab:estrategias_iteracion1} resume la relación entre los principales drivers arquitectónicos y las decisiones adoptadas en esta iteración.
+
+\vspace{2\baselineskip}
+
+\begin{longtable}{|l|p{5.5cm}|p{5.5cm}|}
+\caption{Estrategias de arquitectura para la Iteración 1} \label{tab:estrategias_iteracion1} \\
+\hline
+\textbf{Atributo de calidad} & \textbf{Estrategia de arquitectura} & \textbf{Justificación / Impacto} \\ \hline
+\endfirsthead
+
+\hline
+\textbf{Atributo de calidad} & \textbf{Estrategia de arquitectura} & \textbf{Justificación / Impacto} \\ \hline
+\endhead
+
+\hline
+\endfoot
+
+Interoperabilidad & Implementación de adaptadores específicos (\textit{Adapters}) para cada fuente de datos (APIs, archivos estructurados). & Permite aislar la lógica de extracción del núcleo del sistema, facilitando la incorporación de nuevas fuentes de datos sin alterar la base. \\ \hline
+Mantenibilidad & Adopción de una arquitectura monolítica modular, separando las responsabilidades por áreas de negocio. & Reduce el acoplamiento entre componentes, facilitando que un único desarrollador pueda modificar o extender módulos de manera aislada. \\ \hline
+Escalabilidad funcional & Diseño de interfaces estándar para los servicios de ingesta y procesamiento de datos. & Asegura que futuros módulos de operaciones o ventas puedan acoplarse directamente a la estructura base existente. \\ \hline
+Seguridad & Aplicación de control de acceso basado en roles (RBAC) a nivel de rutas y controladores del sistema. & Restringe las vistas y acciones administrativas críticas según el perfil organizacional del usuario (Finanzas, Operaciones, etc.). \\ \hline
+Portabilidad & Contenedorización de los servicios del sistema utilizando Docker y Docker Compose. & Garantiza un comportamiento idéntico del software tanto en el entorno local de desarrollo como en la máquina virtual de despliegue. \\ \hline
+Trazabilidad & Incorporación de metadatos de auditoría (fecha, usuario, fuente) en el modelo de persistencia centralizado. & Permite auditar con precisión el origen y el estado de la información consolidada ante cualquier discrepancia. \\ \hline
+Consistencia de datos & Implementación de una capa intermedia de validación y limpieza de datos previa a la persistencia. & Previene la contaminación de la base de datos central al interceptar y registrar registros duplicados o corruptos de las fuentes. \\ \hline
+Restricción de bajo costo & Uso de infraestructura administrada y contenerización para reducir complejidad operacional y costos iniciales. & Permite desplegar la solución en un entorno simple, reproducible y acorde al carácter interno de la plataforma, sin requerir infraestructura distribuida compleja. \\ \hline
+\end{longtable}
+
+\vspace{2\baselineskip}
+
+La selección de la arquitectura monolítica modular permitió definir los contenedores principales de la solución. La separación entre frontend, backend, base de datos y procesos de ingesta responde directamente a los drivers identificados: el frontend separa la presentación de la lógica de negocio; el backend concentra la lógica modular de la plataforma; la base de datos centralizada responde a la necesidad de consolidación; y los procesos de ingesta permiten aislar la integración con fuentes heterogéneas.
+
+\subsection{Asignación de Responsabilidades}
+
+A partir de los drivers identificados y de la arquitectura monolítica modular seleccionada, se definieron los actores, sistemas externos y contenedores principales de la plataforma. Esta definición permite representar la arquitectura en dos niveles de abstracción mediante el modelo C4: el Nivel 1, correspondiente al contexto general del sistema, y el Nivel 2, correspondiente a los contenedores principales que conforman la solución.
+
+La asignación de responsabilidades se realizó considerando tres criterios: separar la presentación de la lógica de negocio, aislar los mecanismos de ingesta respecto del backend principal y mantener una base de datos centralizada que actúe como repositorio común de información validada. Con ello se busca reducir el acoplamiento entre responsabilidades, facilitar la evolución posterior de módulos y mantener una estructura comprensible para su implementación como prototipo funcional.
+
+\vspace{2\baselineskip}
+
+\begin{longtable}{|p{0.24\textwidth}|p{0.34\textwidth}|p{0.33\textwidth}|}
+\caption{Responsabilidades arquitectónicas definidas en la Iteración 1.}
+\label{tab:responsabilidades_iteracion1} \\
+\hline
+\rowcolor[HTML]{ECEFF1}
+\textbf{Elemento} & \textbf{Responsabilidad asignada} & \textbf{Justificación arquitectónica} \\ \hline
+\endfirsthead
+
+\hline
+\rowcolor[HTML]{ECEFF1}
+\textbf{Elemento} & \textbf{Responsabilidad asignada} & \textbf{Justificación arquitectónica} \\ \hline
+\endhead
+
+\hline
+\endfoot
+
+Usuarios internos & Consultar información centralizada, visualizar reportes e interactuar con funcionalidades según su rol organizacional. & Permite considerar seguridad, usabilidad y control de acceso desde la estructura global. \\ \hline
+
+Frontend web & Presentar vistas, formularios, filtros, reportes e indicadores a los usuarios de la plataforma. & Separa la capa de presentación de la lógica de negocio y facilita cambios en la interfaz. \\ \hline
+
+Backend / API modular & Concentrar servicios REST, reglas de negocio, control de acceso, validaciones y coordinación entre módulos. & Permite mantener una estructura modular dentro de una unidad desplegable simple. \\ \hline
+
+Procesos de ingesta & Extraer, importar, validar y cargar datos provenientes de APIs, archivos estructurados y plataformas externas. & Aísla la integración con fuentes heterogéneas y reduce el impacto de cambios en fuentes externas. \\ \hline
+
+Base de datos centralizada & Persistir información consolidada, trazabilidad de cargas, entidades operacionales y configuraciones de la plataforma. & Responde a la necesidad de centralización, consistencia y reportabilidad integrada. \\ \hline
+
+Infraestructura de despliegue & Ejecutar los componentes principales en un entorno reproducible, portable y de bajo costo. & Apoya la portabilidad de despliegue y la validación técnica mediante prototipo. \\ \hline
+
+Sistemas externos & Proveer información operacional, administrativa, financiera o comercial a través de APIs, archivos o mecanismos autorizados. & Delimita el sistema propuesto respecto de fuentes existentes que no serán reemplazadas. \\ \hline
+
+\end{longtable}
+
+\vspace{2\baselineskip}
+
+\subsection{Diagrama C4 Nivel 1: Contexto del sistema}
+
+El Diagrama C4 Nivel 1, presentado en la Figura \ref{fig:c4_nivel1_contexto}, representa la plataforma de centralización de información como un sistema de software que interactúa con usuarios internos de NarBus y con fuentes externas de información. Este nivel permite delimitar el alcance de la solución, diferenciando el sistema propuesto de los sistemas existentes que continuarán actuando como fuentes de datos.
+
+Los usuarios considerados corresponden principalmente a la Jefatura de Administración, el área de Finanzas, el área de Atención al Cliente y usuarios operacionales definidos por la organización. Cada perfil accede a funcionalidades e información según los permisos asociados a su rol.
+
+Los sistemas externos considerados son SIBUS, Fontana, Scania, plataformas de peajes y archivos internos utilizados por la empresa. SIBUS se integra mediante APIs aprobadas por la organización. Fontana se considera mediante scripts autorizados que descargan archivos Excel generados para NarBus usando cuentas institucionales. Scania y los registros internos se contemplan mediante importación de archivos estructurados. Las plataformas de peajes Ruta Maipú, Ruta Sur y Survias se consideran mediante mecanismos automatizados o semiautomatizados según la factibilidad técnica de cada fuente. Las plataformas de venta de pasajes Pasajes Chile, Recorrido y Kupos quedan contempladas como integraciones futuras extensibles.
+
+\begin{figure} [h!]
+    \centering
+    \includegraphics[width=0.85\linewidth]{imagenes/nivel 1 C4.drawio (1).png}
+    \caption{Diagrama C4 Nivel 1 — Contexto del sistema. Fuente: elaboración propia.}
+    \label{fig:c4_nivel1_contexto}
+\end{figure}
+
+
+\subsection{Diagrama C4 Nivel 2: Contenedores del sistema}
+
+El Diagrama C4 Nivel 2, presentado en la Figura \ref{fig:c4_nivel2_contenedores}, descompone la plataforma en sus principales contenedores de software, identificando sus responsabilidades y relaciones. Para esta primera iteración se definieron los contenedores resumidos en la Tabla \ref{tab:contenedores_corregida}.
+
+\vspace{2\baselineskip}
+
+\begin{longtable}{|p{3.5cm}|p{6.8cm}|p{4.2cm}|}
+\caption{Contenedores, responsabilidades principales y tecnologías previstas.}
+\label{tab:contenedores_corregida} \\
+\hline
+\textbf{Contenedor} & \textbf{Responsabilidad principal} & \textbf{Tecnología / mecanismo previsto} \\ \hline
+\endfirsthead
+
+\hline
+\textbf{Contenedor} & \textbf{Responsabilidad principal} & \textbf{Tecnología / mecanismo previsto} \\ \hline
+\endhead
+
+Frontend web & Presentar la interfaz de usuario para consultas, dashboards, reportes y gestión de información según el rol del usuario. & React \\ \hline
+
+Backend / API modular & Exponer servicios REST, centralizar la lógica de negocio de la plataforma y organizar internamente los módulos funcionales, tales como autenticación, gestión de flota, reportes, validación y trazabilidad. & FastAPI \\ \hline
+
+Base de datos centralizada & Almacenar información consolidada, entidades operacionales, usuarios, roles, configuraciones, trazabilidad de cargas e inconsistencias detectadas. & PostgreSQL \\ \hline
+
+Procesos de ingesta de datos & Ejecutar tareas independientes de extracción, importación, validación y carga de información proveniente de SIBUS, Fontana, Scania, archivos Excel/CSV y fuentes externas. Estos procesos no forman parte del ciclo de petición-respuesta del backend. & Python, scripts autorizados, GitHub Actions, tareas programadas, carga de archivos \\ \hline
+
+Infraestructura de despliegue & Ejecutar los componentes principales de la solución en un entorno portable, reproducible y de bajo costo operacional. & Docker / Google Cloud Run u otro servicio administrado de bajo costo \\ \hline
+
+\end{longtable}
+
+\vspace{2\baselineskip}
+
+Estos contenedores permiten materializar la decisión arquitectónica fundacional de utilizar una arquitectura monolítica modular. El backend se despliega como una aplicación principal que concentra la lógica de negocio y organiza internamente los módulos funcionales de la plataforma, sin tratarlos como servicios independientes. Por otra parte, los procesos de ingesta de datos se representan como un contenedor separado, debido a que corresponden a scripts, cargas automatizadas o tareas programadas que operan fuera del ciclo normal de petición-respuesta del backend e incorporan información validada a la base de datos centralizada.
+
+\begin{figure}[h!]
+    \centering
+    \includegraphics[width=0.85\linewidth]{imagenes/c4 nivel 2.drawio.png}
+    \caption{Diagrama C4 Nivel 2 — Contenedores del sistema. Fuente: elaboración propia.}
+    \label{fig:c4_nivel2_contenedores}
+\end{figure}
+
+\subsection{Salida de la Iteración 1}
+
+Como resultado de esta primera iteración se obtiene el primer incremento arquitectónico del proyecto. Este incremento está compuesto por la identificación y priorización de drivers, la selección de la arquitectura monolítica modular como estilo base, la definición de responsabilidades principales, el Diagrama C4 Nivel 1, el Diagrama C4 Nivel 2 y las decisiones arquitectónicas fundacionales derivadas del análisis realizado.
+
+El Diagrama C4 Nivel 1 permite representar el contexto general del sistema, identificando usuarios, sistemas externos y límites de la plataforma. El Diagrama C4 Nivel 2 permite visualizar los contenedores principales de la solución y sus responsabilidades generales. Finalmente, las decisiones arquitectónicas fundacionales establecen la base sobre la cual se realizará la descomposición interna en iteraciones posteriores.
+
+La salida de esta iteración es coherente con el método ADD adaptado, ya que transforma drivers arquitectónicos en decisiones concretas de estructura global. Estos artefactos constituyen la entrada de la Iteración 2, orientada a la descomposición interna de módulos, especialmente en el backend, los procesos de ingesta de datos, el modelo de datos centralizado y el Módulo de Gestión de Flota.
+
+
+
+\section{Iteración 2: Descomposición interna de módulos}
+
+La segunda iteración tuvo como propósito transformar la estructura global definida en la Iteración 1 en una organización interna del Backend / API Modular. Dado que la arquitectura seleccionada corresponde a un monolito modular, la descomposición no define servicios independientes ni unidades de despliegue separadas, sino límites lógicos dentro del backend. Estos límites permiten ordenar responsabilidades, reducir acoplamiento y facilitar la evolución progresiva de la plataforma sin aumentar innecesariamente la complejidad operacional.
+
+Desde el método ADD adaptado, esta iteración utilizó como entrada los requisitos funcionales y no funcionales, los drivers arquitectónicos priorizados, las restricciones del proyecto, las fuentes de información identificadas y los contenedores definidos previamente. El elemento seleccionado para descomponer fue el Backend / API Modular, debido a que concentra reglas de negocio, validaciones, control de acceso, consultas sobre la información centralizada y exposición de operaciones hacia la interfaz web.
+
+\subsection{Criterios de descomposición}
+
+La descomposición se realizó considerando mantenibilidad, interoperabilidad, escalabilidad funcional, trazabilidad, seguridad y consistencia de datos. Para ello se aplicó el principio de ocultamiento de información, de modo que cada módulo encapsule sus reglas internas y exponga únicamente las operaciones necesarias para interactuar con el resto del sistema \citep{parnas1972criteria}. Además, la separación por dominios permite alinear la estructura del software con las áreas de información relevantes para NarBus \citep{evans2003domain}.
+
+Los criterios aplicados fueron los siguientes:
+
+\begin{itemize}
+    \item \textbf{Cohesión funcional:} cada módulo agrupa responsabilidades relacionadas con un dominio de negocio o una capacidad transversal.
+    \item \textbf{Bajo acoplamiento:} las interacciones entre módulos se mantienen explícitas y acotadas.
+    \item \textbf{Separación entre negocio y soporte:} los módulos funcionales se distinguen de capacidades comunes como autenticación, ingesta, auditoría y reportabilidad.
+    \item \textbf{Evolución progresiva:} la arquitectura permite incorporar nuevas fuentes o áreas funcionales sin rediseñar completamente el backend.
+    \item \textbf{Trazabilidad y consistencia:} la estructura contempla registro de origen, validación y control de cargas de datos.
+\end{itemize}
+
+\subsection{Módulos internos del backend}
+
+La Tabla \ref{tab:modulos_backend} presenta la descomposición interna propuesta. Los módulos funcionales representan capacidades propias del negocio, mientras que los módulos transversales entregan servicios comunes reutilizables por distintas áreas.
+
+\vspace{2\baselineskip}
+
+\begin{longtable}{|>{\raggedright\arraybackslash}p{0.22\textwidth}|>{\raggedright\arraybackslash}p{0.47\textwidth}|>{\raggedright\arraybackslash}p{0.21\textwidth}|}
+\caption{Módulos internos del Backend / API Modular.}
+\label{tab:modulos_backend} \\
+\hline
+\rowcolor[HTML]{ECEFF1}
+\textbf{Módulo} & \textbf{Responsabilidad principal} & \textbf{Tipo} \\ \hline
+\endfirsthead
+
+\hline
+\rowcolor[HTML]{ECEFF1}
+\textbf{Módulo} & \textbf{Responsabilidad principal} & \textbf{Tipo} \\ \hline
+\endhead
+
+\hline
+\endfoot
+
+Autenticación y usuarios & Administrar usuarios, roles, permisos, inicio de sesión y restricciones de acceso a funcionalidades de la plataforma. & Transversal \\ \hline
+
+Ingesta de datos & Registrar, controlar y consultar cargas provenientes de APIs, archivos Excel/CSV, plataformas externas y registros internos. & Transversal \\ \hline
+
+Gestión de flota & Gestionar buses, conductores, rutas, viajes, rendimiento, combustible y datos operacionales de flota. & Funcional \\ \hline
+
+Finanzas y gastos & Gestionar gastos administrativos, peajes, pagos y registros económicos provenientes de Fontana u otras fuentes autorizadas. & Funcional \\ \hline
+
+Ventas e ingresos & Gestionar ventas de pasajes, ingresos por ruta, ocupación, servicios rurales y registros de plataformas externas de venta. & Funcional \\ \hline
+
+Viajes especiales & Gestionar contratos, arriendos privados, convenios institucionales, cotizaciones, facturación y pagos asociados. & Funcional \\ \hline
+
+Atención al cliente y feedback & Gestionar reclamos, calificaciones, encuestas, evaluaciones de conductores y retroalimentación de pasajeros. & Funcional \\ \hline
+
+Reportes e indicadores & Generar reportes, dashboards e indicadores consolidados a partir de la información centralizada. & Transversal \\ \hline
+
+Auditoría y trazabilidad & Registrar acciones relevantes, origen de datos, fechas de carga, responsables, modificaciones e inconsistencias. & Transversal \\ \hline
+
+\end{longtable}
+
+\vspace{2\baselineskip}
+
+Esta clasificación mantiene la coherencia con la arquitectura monolítica modular: el backend conserva una única unidad de despliegue, pero internamente separa responsabilidades por dominio. En consecuencia, un cambio en Gestión de flota, Finanzas o Atención al cliente puede localizarse dentro del módulo correspondiente, mientras que capacidades comunes como autenticación, auditoría o reportabilidad se reutilizan sin duplicar lógica.
+
+\subsection{Relación con la base de datos y dependencias}
+
+La plataforma utiliza una base de datos centralizada compartida por los módulos del backend. Esta decisión responde a las restricciones de bajo costo, simplicidad de despliegue y necesidad de consolidar información proveniente de múltiples fuentes. La separación modular se implementa de forma lógica mediante entidades, servicios y responsabilidades delimitadas, evitando la complejidad asociada a bases de datos distribuidas en una etapa inicial del proyecto.
+
+Las dependencias internas se definieron bajo una dirección controlada. Los módulos funcionales pueden utilizar Autenticación y usuarios para permisos, Auditoría y trazabilidad para registrar eventos, e Ingesta de datos para consultar estados de carga. A su vez, el módulo de Reportes e indicadores consulta información consolidada sin asumir reglas internas de cada dominio. Se evita que los módulos funcionales dependan directamente entre sí; cuando se requiere información combinada, esta debe obtenerse mediante consultas consolidadas o reportes.
+
+\subsection{Modelo conceptual y Diagrama C4 Nivel 3}
+
+Como complemento de la descomposición modular, se definió un modelo de datos conceptual que representa las entidades principales de la plataforma. Este modelo no corresponde al esquema físico definitivo de la base de datos, sino a una vista de alto nivel que relaciona usuarios, roles, buses, conductores, rutas, viajes, cargas de combustible, ventas, gastos, contratos, reclamos, fuentes de datos y registros de auditoría. Con ello, el modelo actúa como puente entre el levantamiento de información, la descomposición modular y la futura implementación del prototipo.
+
+El Diagrama C4 Nivel 3, presentado en la Figura \ref{fig:c4_nivel3_backend}, representa la descomposición interna del Backend / API Modular. En él se observan los módulos funcionales y transversales, junto con su relación con la interfaz web, los procesos de ingesta y la base de datos centralizada. La representación permite visualizar cómo el backend se organiza internamente en módulos con responsabilidades diferenciadas, manteniendo una única unidad de despliegue y separando capacidades funcionales, transversales y de integración.
+
+Debido al nivel de detalle de ambos artefactos, la Figura \ref{fig:modelo_datos_conceptual} y la Figura \ref{fig:c4_nivel3_backend} se presentan a continuación en páginas apaisadas independientes para facilitar su lectura.
+
+\clearpage
+\begin{landscape}
+\begin{figure}[H]
+    \centering
+    \vspace*{\fill}
+    \includegraphics[width=0.98\linewidth,height=0.78\textheight,keepaspectratio]{imagenes/diagrama conceptual.drawio.png}
+    \caption{Modelo de datos conceptual de la plataforma de centralización de información para NarBus. Fuente: elaboración propia.}
+    \label{fig:modelo_datos_conceptual}
+    \vspace*{\fill}
+\end{figure}
+\end{landscape}
+\clearpage
+
+\begin{landscape}
+\begin{figure}[H]
+    \centering
+    \vspace*{\fill}
+    \includegraphics[width=0.98\linewidth,height=0.78\textheight,keepaspectratio]{imagenes/Diagrama C4 nivel 3.drawio.png}
+    \caption{Diagrama C4 Nivel 3 — Componentes del Backend / API Modular. Fuente: elaboración propia.}
+    \label{fig:c4_nivel3_backend}
+    \vspace*{\fill}
+\end{figure}
+\end{landscape}
+\clearpage
+
+\subsection{Salida de la Iteración 2}
+
+Como resultado de esta iteración se obtiene una descomposición interna del Backend / API Modular compuesta por módulos funcionales, módulos transversales, responsabilidades principales, reglas de dependencia, relación con la base de datos centralizada, modelo conceptual y Diagrama C4 Nivel 3. Estos artefactos convierten la arquitectura global definida en la Iteración 1 en una estructura interna accionable, verificable y preparada para la validación arquitectónica de la Iteración 3.
+
+\section{Iteración 3: Validación de la Arquitectura}
+
+La tercera iteración tuvo como propósito validar la coherencia de la arquitectura definida en las iteraciones anteriores frente a los drivers arquitectónicos identificados durante el levantamiento de información. A diferencia de las iteraciones previas, esta etapa no incorpora nuevos componentes principales, sino que verifica si las decisiones adoptadas responden adecuadamente a los atributos de calidad, restricciones y requisitos críticos del proyecto.
+
+La validación se realizó de forma conceptual mediante escenarios de calidad, una matriz de trazabilidad y una revisión de riesgos técnicos. Estos instrumentos permiten demostrar que la arquitectura propuesta responde a problemas concretos de NarBus: dispersión de información, integración de fuentes heterogéneas, dependencia de procesos manuales, baja trazabilidad y necesidad de evolución progresiva.
+
+\subsection{Procedimiento y criterios de validación}
+
+El procedimiento de validación siguió la lógica del método ADD adaptado. En primer lugar, se revisaron los drivers arquitectónicos y su relación con los problemas observados en la organización. Luego, se formularon escenarios de calidad para expresar dichos drivers en situaciones concretas y evaluables \citep{bass2012software,iso25010}. Finalmente, se construyó una matriz de trazabilidad que relaciona cada driver con decisiones arquitectónicas y evidencia conceptual de cumplimiento.
+
+Los criterios considerados fueron los siguientes:
+
+\begin{itemize}
+    \item \textbf{Interoperabilidad:} posibilidad de integrar nuevas fuentes mediante procesos de ingesta o adaptadores.
+    \item \textbf{Mantenibilidad:} localización de cambios dentro de módulos específicos.
+    \item \textbf{Escalabilidad funcional:} incorporación de nuevas áreas mediante nuevos módulos o extensiones controladas.
+    \item \textbf{Trazabilidad:} registro de origen, fecha, responsable y mecanismo de carga de los datos.
+    \item \textbf{Consistencia de datos:} validación previa a la persistencia en la base centralizada.
+    \item \textbf{Seguridad:} restricción de acceso mediante usuarios, roles y permisos.
+    \item \textbf{Portabilidad y disponibilidad operativa:} despliegue reproducible mediante contenedores y servicios administrados de bajo costo.
+\end{itemize}
+
+\subsection{Escenarios de calidad}
+
+La Tabla \ref{tab:escenarios_calidad} presenta los escenarios utilizados para validar conceptualmente la arquitectura. Cada escenario vincula un atributo de calidad con un estímulo concreto y una respuesta esperada.
+
+\vspace{2\baselineskip}
+
+\begin{longtable}{|>{\raggedright\arraybackslash}p{0.18\textwidth}|>{\raggedright\arraybackslash}p{0.20\textwidth}|>{\raggedright\arraybackslash}p{0.27\textwidth}|>{\raggedright\arraybackslash}p{0.25\textwidth}|}
+\caption{Escenarios de calidad para la validación arquitectónica.}
+\label{tab:escenarios_calidad} \\
+\hline
+\rowcolor[HTML]{ECEFF1}
+\textbf{Atributo de calidad} & \textbf{Fuente del estímulo} & \textbf{Estímulo} & \textbf{Respuesta esperada} \\ \hline
+\endfirsthead
+
+\hline
+\rowcolor[HTML]{ECEFF1}
+\textbf{Atributo de calidad} & \textbf{Fuente del estímulo} & \textbf{Estímulo} & \textbf{Respuesta esperada} \\ \hline
+\endhead
+
+\hline
+\endfoot
+
+Interoperabilidad & Nueva fuente externa & Se requiere incorporar una nueva fuente operacional o administrativa. & Se agrega un proceso de ingesta o adaptador sin modificar la estructura global. \\ \hline
+
+Mantenibilidad & Desarrollador & Se requiere modificar una funcionalidad de un área específica. & El cambio se realiza dentro del módulo correspondiente, reduciendo impacto sobre otros módulos. \\ \hline
+
+Escalabilidad funcional & Organización & NarBus requiere incorporar una nueva área funcional. & Se incorpora un nuevo módulo lógico y nuevas vistas sin rediseñar la solución completa. \\ \hline
+
+Trazabilidad & Usuario autorizado & Se detecta una inconsistencia en un reporte o registro consolidado. & Se identifica origen del dato, fecha de carga, mecanismo de incorporación y proceso asociado. \\ \hline
+
+Consistencia de datos & Proceso de ingesta & Se carga información incompleta, duplicada o con formato incompatible. & Se aplican validaciones previas a la persistencia y se registran inconsistencias. \\ \hline
+
+Seguridad & Usuario sin privilegios & Un usuario intenta acceder a información no autorizada. & El sistema restringe el acceso mediante autenticación y autorización por roles. \\ \hline
+
+Portabilidad y disponibilidad operativa & Equipo técnico & Se requiere desplegar el prototipo en un entorno administrado o contenerizado. & La solución puede ejecutarse mediante contenedores y servicios administrados. \\ \hline
+
+\end{longtable}
+
+\vspace{2\baselineskip}
+
+\subsection{Matriz de trazabilidad arquitectónica}
+
+La matriz de trazabilidad permite verificar que cada driver arquitectónico cuente con una decisión asociada y una evidencia conceptual de cumplimiento. Esta relación es fundamental para demostrar que la arquitectura mantiene coherencia interna y responde a las necesidades detectadas durante el análisis.
+
+\vspace{2\baselineskip}
+
+\begin{longtable}{|>{\raggedright\arraybackslash}p{0.20\textwidth}|>{\raggedright\arraybackslash}p{0.36\textwidth}|>{\raggedright\arraybackslash}p{0.34\textwidth}|}
+\caption{Matriz de trazabilidad entre drivers y decisiones arquitectónicas.}
+\label{tab:trazabilidad_drivers_decisiones} \\
+\hline
+\rowcolor[HTML]{ECEFF1}
+\textbf{Driver arquitectónico} & \textbf{Decisiones arquitectónicas asociadas} & \textbf{Evidencia de cumplimiento} \\ \hline
+\endfirsthead
+
+\hline
+\rowcolor[HTML]{ECEFF1}
+\textbf{Driver arquitectónico} & \textbf{Decisiones arquitectónicas asociadas} & \textbf{Evidencia de cumplimiento} \\ \hline
+\endhead
+
+\hline
+\endfoot
+
+Interoperabilidad & Procesos de ingesta separados, APIs REST, adaptadores y base de datos centralizada. & Permite incorporar fuentes heterogéneas sin modificar completamente el núcleo del sistema. \\ \hline
+
+Mantenibilidad & Arquitectura monolítica modular y separación por dominios. & Los cambios pueden localizarse en módulos específicos como Flota, Finanzas o Ventas. \\ \hline
+
+Escalabilidad funcional & Módulos funcionales, módulos transversales y frontend separado. & Nuevas áreas de negocio pueden incorporarse mediante nuevos módulos y vistas. \\ \hline
+
+Trazabilidad & Módulos de auditoría, trazabilidad e ingesta de datos. & Se registra origen, fecha, mecanismo de carga, responsable e inconsistencias. \\ \hline
+
+Consistencia de datos & Validaciones en ingesta, persistencia centralizada y modelo conceptual común. & La base centralizada reduce duplicidad y permite aplicar reglas de validación. \\ \hline
+
+Seguridad & Autenticación, autorización por roles y administración de usuarios. & El acceso se restringe según perfil y responsabilidades del usuario. \\ \hline
+
+Portabilidad y disponibilidad & Docker, servicios administrados y arquitectura simple de operar. & La solución puede desplegarse en entornos reproducibles y de bajo costo. \\ \hline
+
+\end{longtable}
+
+\vspace{2\baselineskip}
+
+\subsection{Resultado de la validación}
+
+Los resultados de la validación indican que la arquitectura propuesta es coherente con los drivers priorizados. La arquitectura monolítica modular equilibra mantenibilidad y simplicidad operacional; los procesos de ingesta y la base de datos centralizada responden a interoperabilidad y consistencia; los módulos de auditoría y trazabilidad permiten conservar evidencia sobre el origen de los datos; y la separación cliente-servidor, junto con la contenerización, favorece la portabilidad del despliegue.
+
+La validación también permitió identificar riesgos que deben gestionarse durante la implementación: posible acoplamiento entre módulos, crecimiento de la base centralizada, calidad variable de datos externos, definición insuficiente de permisos y dependencia de servicios administrados. Estos riesgos se mitigan manteniendo interfaces internas claras, validaciones de ingesta, trazabilidad de cargas, control de acceso por roles y configuración reproducible mediante contenedores.
+
+Como salida de esta iteración se obtiene una arquitectura validada conceptualmente mediante escenarios de calidad, trazabilidad entre drivers y decisiones, y análisis de riesgos técnicos. Estos resultados entregan una base justificada para avanzar hacia la Iteración 4, orientada a materializar una parte representativa de la arquitectura mediante un prototipo funcional.
+
+\section{Iteración 4: Prototipo Funcional}
+
+\subsection{Objetivo del prototipo}
+
+El objetivo de esta iteración consiste en materializar una parte representativa de la arquitectura diseñada en las iteraciones anteriores, con el fin de verificar su implementabilidad técnica y validar las principales decisiones arquitectónicas adoptadas durante el proceso de diseño.
+
+Dado que el objetivo principal del proyecto corresponde al diseño de una arquitectura para la plataforma de centralización de información de NarBus, el prototipo no busca implementar la totalidad de los módulos definidos en la solución final. En su lugar, se selecciona un subconjunto representativo que permita validar la integración entre los principales componentes de la arquitectura, la comunicación entre capas y la viabilidad tecnológica del stack definido para el proyecto.
+
+\subsection{Alcance del prototipo}
+
+Para efectos de validación se implementa un prototipo centrado en el Módulo de Gestión de Flota, debido a que este módulo concentra varios de los desafíos identificados durante el levantamiento de información, particularmente la integración de datos provenientes de distintas fuentes operacionales y la generación de indicadores consolidados para la toma de decisiones.
+
+El prototipo permite consultar información asociada a buses, viajes y consumo de combustible, utilizando datos simulados que representan las fuentes operacionales consideradas durante el diseño arquitectónico.
+
+La implementación se limita a las funcionalidades necesarias para validar la arquitectura propuesta, dejando fuera del alcance módulos como Finanzas, Ventas e Ingresos, Atención al Cliente y Viajes Especiales, los cuales permanecen definidos a nivel de diseño arquitectónico.
+
+\subsection{Criterio de selección del prototipo}
+
+El Módulo de Gestión de Flota fue seleccionado como caso de validación debido a que concentra elementos representativos de la arquitectura propuesta: consulta de información operacional, consolidación de registros, cálculo de indicadores y separación entre frontend, backend y base de datos.
+
+La selección de este módulo permite validar una parte significativa de los drivers arquitectónicos definidos previamente, especialmente interoperabilidad, mantenibilidad, escalabilidad funcional y portabilidad de despliegue. Aunque se utilizan datos simulados, estos representan estructuras equivalentes a las fuentes operacionales consideradas durante el diseño, por lo que permiten evaluar la viabilidad técnica de la arquitectura sin depender del acceso definitivo a sistemas productivos.
+
+\subsection{Arquitectura implementada}
+
+El prototipo implementa la estructura arquitectónica definida en las iteraciones anteriores, manteniendo la separación entre frontend, backend, base de datos y procesos de integración.
+
+La interfaz de usuario se desarrolla mediante React, mientras que la lógica de negocio se implementa mediante FastAPI siguiendo la organización modular propuesta para el backend. La persistencia de información se realiza mediante PostgreSQL desplegado en Neon, mientras que la ejecución de la solución se encapsula mediante contenedores Docker.
+
+La arquitectura implementada conserva los principios definidos durante el diseño, particularmente la modularidad, la separación de responsabilidades y la utilización de una base de datos centralizada para la consolidación de información.
+
+\begin{figure}[H]
+    \centering
+    % \includegraphics[width=0.85\textwidth]{imagenes/arquitectura_prototipo.png}
+    \caption{Arquitectura implementada para el prototipo funcional. Debe mostrar la relación entre Frontend React, Backend FastAPI, base de datos PostgreSQL en Neon y despliegue mediante Docker/Cloud Run. Fuente: elaboración propia.}
+    \label{fig:arquitectura_prototipo}
+\end{figure}
+
+\subsection{Tecnologías utilizadas}
+
+La implementación del prototipo utiliza las tecnologías seleccionadas durante la fase de diseño arquitectónico.
+
+\begin{longtable}{|p{4cm}|p{8cm}|}
+\caption{Tecnologías utilizadas en el prototipo.}
+\label{tab:tecnologias_prototipo} \\
+\hline
+\textbf{Tecnología} & \textbf{Propósito} \\ \hline
+React & Desarrollo de la interfaz web. \\ \hline
+FastAPI & Implementación del backend y exposición de servicios REST. \\ \hline
+PostgreSQL (Neon) & Persistencia de información centralizada. \\ \hline
+Docker & Contenerización de los componentes principales. \\ \hline
+Google Cloud Run & Despliegue del prototipo. \\ \hline
+\end{longtable}
+
+\subsection{Diseño de interfaces}
+
+Previo a la implementación del prototipo se definieron vistas de referencia para organizar la presentación de información operacional de flota, indicadores de rendimiento y acceso a fichas históricas de combustible. Estos diseños permiten establecer una base visual para el desarrollo posterior de las interfaces funcionales.
+
+\begin{figure}[H]
+    \centering
+    % \includegraphics[width=0.85\textwidth]{imagenes/mockup_dashboard_flota.png}
+    \caption{Mockup de la vista principal del Módulo de Gestión de Flota. Debe mostrar la estructura general del dashboard, filtros principales, tarjetas de indicadores y acceso a información consolidada. Fuente: elaboración propia.}
+    \label{fig:mockup_dashboard_flota}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    % \includegraphics[width=0.85\textwidth]{imagenes/mockup_ficha_bus.png}
+    \caption{Mockup de la ficha consolidada de bus. Debe mostrar datos de identificación de la unidad, rutas asociadas, tripulación, consumo de combustible y rendimiento. Fuente: elaboración propia.}
+    \label{fig:mockup_ficha_bus}
+\end{figure}
+
+\subsection{Funcionalidades implementadas}
+
+El prototipo implementa funcionalidades asociadas a la visualización y consolidación de información operacional de flota.
+
+A partir de registros de viajes y cargas de combustible, el sistema realiza procesos de agregación dinámica que permiten consolidar información por bus, generando una vista unificada para cada unidad de la flota. Esta agregación permite deducir información como patente registrada, rutas recorridas, tripulación asociada y rendimiento promedio de combustible.
+
+Entre las funcionalidades implementadas destacan:
+
+\begin{itemize}
+    \item Visualización de buses registrados en la flota.
+    \item Consulta de viajes asociados a cada unidad.
+    \item Consulta de historial de cargas de combustible.
+    \item Agrupación dinámica de registros de combustible por número de máquina.
+    \item Consolidación de patentes, rutas recorridas y tripulaciones asociadas.
+    \item Cálculo automático del rendimiento promedio de combustible en kilómetros por litro.
+    \item Acceso a la ficha histórica de combustible de cada bus.
+\end{itemize}
+
+\subsection{Evidencias del prototipo}
+
+Una vez implementado el prototipo funcional, se verificó la materialización de las funcionalidades definidas para el Módulo de Gestión de Flota. Las siguientes figuras deben mostrar capturas reales del sistema funcionando.
+
+\begin{figure}[H]
+    \centering
+    % \includegraphics[width=0.85\textwidth]{imagenes/prototipo_dashboard_flota.png}
+    \caption{Vista principal implementada del Módulo de Gestión de Flota. Debe mostrar el dashboard o pantalla inicial del módulo con indicadores generales de flota. Fuente: elaboración propia.}
+    \label{fig:prototipo_dashboard_flota}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    % \includegraphics[width=0.85\textwidth]{imagenes/prototipo_tabla_buses.png}
+    \caption{Vista consolidada de buses. Debe mostrar la agrupación por número de máquina, patente, rutas recorridas, tripulación asociada, kilómetros recorridos, litros cargados y rendimiento promedio. Fuente: elaboración propia.}
+    \label{fig:prototipo_tabla_buses}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    % \includegraphics[width=0.85\textwidth]{imagenes/prototipo_ficha_combustible.png}
+    \caption{Ficha histórica de combustible por bus. Debe mostrar la bitácora de cargas de petróleo asociadas a una unidad específica, incluyendo fecha, litros cargados, kilómetros y rendimiento. Fuente: elaboración propia.}
+    \label{fig:prototipo_ficha_combustible}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    % \includegraphics[width=0.85\textwidth]{imagenes/prototipo_indicadores_combustible.png}
+    \caption{Indicadores de rendimiento de combustible. Debe mostrar gráficos o métricas utilizadas para analizar el rendimiento promedio de las unidades de flota. Fuente: elaboración propia.}
+    \label{fig:prototipo_indicadores_combustible}
+\end{figure}
+
+\subsection{Procedimiento de implementación}
+
+La implementación del prototipo se realizó siguiendo la estructura arquitectónica definida en las iteraciones anteriores, utilizando el prototipo como mecanismo de verificación técnica acotada de decisiones de diseño \citep{pressman2015software}. En primer lugar, se implementó la interfaz web en React para visualizar la información operacional de flota. Luego, se desarrollaron servicios REST en FastAPI para exponer las operaciones necesarias del módulo. Posteriormente, se configuró la persistencia en PostgreSQL y se cargaron datos simulados representativos de buses, viajes y registros de combustible.
+
+Finalmente, se implementó la lógica de agregación dinámica para consolidar registros por número de máquina, calcular rendimiento promedio y permitir la consulta de fichas históricas de combustible. Este procedimiento permitió verificar que las capas definidas en la arquitectura podían integrarse correctamente en una implementación funcional.
+
+\subsection{Pruebas de integración}
+
+Con el fin de validar la comunicación entre los principales componentes de la arquitectura, se ejecutaron pruebas de integración sobre los flujos implementados en el prototipo.
+
+Las pruebas se enfocaron principalmente en verificar:
+
+\begin{itemize}
+    \item Comunicación entre la interfaz React y los servicios REST desarrollados en FastAPI.
+    \item Consulta y recuperación de información desde PostgreSQL.
+    \item Correcta consolidación de datos provenientes de distintas estructuras de información simuladas.
+    \item Generación de indicadores asociados al rendimiento de combustible por unidad de flota.
+\end{itemize}
+
+\begin{longtable}{|p{3cm}|p{5cm}|p{4cm}|p{2cm}|}
+\caption{Pruebas de integración ejecutadas sobre el prototipo.}
+\label{tab:pruebas_integracion_prototipo} \\
+\hline
+\textbf{Prueba} & \textbf{Objetivo} & \textbf{Resultado esperado} & \textbf{Estado} \\ \hline
+\endfirsthead
+
+\hline
+\textbf{Prueba} & \textbf{Objetivo} & \textbf{Resultado esperado} & \textbf{Estado} \\ \hline
+\endhead
+
+PI-01 & Verificar comunicación entre frontend y backend. & El frontend consume correctamente los endpoints REST expuestos por FastAPI. & Aprobada \\ \hline
+PI-02 & Verificar conexión entre backend y base de datos. & El backend recupera información operacional almacenada en PostgreSQL. & Aprobada \\ \hline
+PI-03 & Verificar consolidación de registros de combustible. & Los registros son agrupados por número de máquina y se calcula el rendimiento promedio. & Aprobada \\ \hline
+PI-04 & Verificar consulta de ficha histórica de combustible. & El sistema muestra la bitácora de cargas asociadas a un bus específico. & Aprobada \\ \hline
+PI-05 & Verificar generación de indicadores. & El sistema presenta métricas derivadas de kilómetros recorridos y litros cargados. & Aprobada \\ \hline
+
+\end{longtable}
+
+Los resultados obtenidos permitieron verificar el correcto intercambio de información entre las distintas capas de la solución y la capacidad del sistema para presentar información consolidada a partir de múltiples registros operacionales.
+
+\subsection{Validación de decisiones arquitectónicas}
+
+La validación se realizó contrastando las funcionalidades implementadas y las pruebas de integración con los drivers arquitectónicos definidos en la Iteración 3. De esta forma, el prototipo no se evalúa únicamente por su funcionamiento visible, sino por su capacidad para materializar decisiones de diseño previamente justificadas.
+
+En primer lugar, la separación entre frontend, backend y base de datos demuestra la viabilidad de la arquitectura propuesta y facilita la evolución independiente de cada capa. Esto se evidencia en la comunicación entre la interfaz React, los servicios REST implementados en FastAPI y la base de datos PostgreSQL.
+
+En segundo lugar, la organización modular del backend permitió concentrar la lógica asociada a la gestión de flota dentro de un módulo funcional específico, manteniendo separadas las responsabilidades respecto de otros dominios de negocio definidos en la arquitectura.
+
+Asimismo, el prototipo evidencia la capacidad de la solución para centralizar información proveniente de distintas estructuras de datos y generar indicadores consolidados, validando los atributos de interoperabilidad, mantenibilidad y escalabilidad funcional identificados durante el diseño.
+
+Finalmente, el despliegue mediante Docker y Google Cloud Run permitió verificar la portabilidad de la solución y la viabilidad de utilizar infraestructura administrada de bajo costo para etapas iniciales de implementación.
+
+\subsection{Salida de la iteración}
+
+Como resultado de esta iteración se obtiene un prototipo funcional desplegado que materializa una parte representativa de la arquitectura diseñada para la plataforma de centralización de información de NarBus.
+
+La implementación permitió validar la comunicación entre los principales componentes de la solución, verificar la viabilidad tecnológica del stack seleccionado y demostrar que las decisiones arquitectónicas adoptadas son implementables en un entorno real de ejecución.
+
+Con ello se concluye el proceso iterativo definido para el proyecto, obteniendo tanto los artefactos arquitectónicos de diseño como una validación práctica de la arquitectura propuesta.

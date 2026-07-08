@@ -1,0 +1,60 @@
+%-------------------------------------------------------------------------------------
+\chapter{Introducción \label{cap:cap1}}
+\newpage
+%-------------------------------------------------------------------------------------
+
+\paragraph{\LARGE{1. Introducción}} \hfill
+\section{Contexto general}
+En el escenario empresarial actual, la gestión eficiente de la información constituye un elemento relevante para la coordinación operacional, el control administrativo y la toma de decisiones. A medida que las organizaciones incorporan sistemas digitales para apoyar sus procesos internos, es común que la información quede distribuida entre distintas plataformas, planillas electrónicas, registros manuales y sistemas externos que no necesariamente se comunican entre sí.
+
+Esta situación genera dificultades para consolidar datos, mantener trazabilidad, reducir inconsistencias y disponer de información oportuna para la gestión. En organizaciones con procesos operacionales intensivos, como las empresas de transporte de pasajeros, estas dificultades adquieren especial importancia debido a la cantidad de información generada diariamente en áreas como flota, rutas, tripulación, combustible, ventas, atención al cliente y administración.
+
+En este contexto, el diseño de una arquitectura de software permite establecer una estructura base para organizar componentes, responsabilidades, mecanismos de integración y flujos de información. De esta manera, la arquitectura no solo define cómo se construye técnicamente una plataforma, sino también cómo esta puede responder a restricciones operacionales, técnicas y organizacionales propias del entorno donde será aplicada.
+\section{Descripción del problema}
+NarBus Internacional es una empresa chilena de transporte interurbano de pasajeros con más de seis décadas de trayectoria. De acuerdo con antecedentes internos proporcionados por la organización, la empresa cuenta con una flota activa de 49 buses, transporta aproximadamente 100.000 pasajeros mensuales y posee más de 100 trabajadores, con cobertura operacional en Chile y Argentina \citep{narbus2026manual}.
+
+Actualmente, NarBus utiliza la plataforma SIBUS como sistema principal para apoyar procesos centrales del negocio. Sin embargo, diversos procesos complementarios son gestionados mediante herramientas independientes, planillas electrónicas, registros manuales y plataformas externas. Esta situación provoca que información relevante para la gestión operacional y administrativa se encuentre distribuida en múltiples fuentes, sin una estructura común que permita integrarla de manera sistemática.
+
+En términos concretos, la información asociada a viajes, buses, conductores y rutas se concentra principalmente en SIBUS, mientras que los antecedentes contables y administrativos se gestionan en Fontana, los datos de telemetría y rendimiento de flota provienen desde Scania y planillas internas, los gastos de peajes se consultan en plataformas externas y la información de venta de pasajes puede encontrarse en portales como Pasajes Chile, Recorrido o Kupos. Esta distribución obliga a que distintas áreas trabajen con archivos Excel, descargas manuales, registros enviados entre unidades y comparaciones entre fuentes que no comparten necesariamente los mismos identificadores, formatos o niveles de actualización.
+
+Como consecuencia, la generación de reportes gerenciales, el análisis operacional y la revisión de indicadores dependen en gran medida de procesos manuales de consolidación. Entre los procesos afectados se encuentran la revisión de rendimiento de buses, el seguimiento de consumo de combustible, la comparación de rutas y viajes, la revisión de gastos de peaje, la conciliación de información administrativa y la preparación de reportes de gestión para jefaturas. En estos casos, el tiempo requerido no depende solo de consultar un sistema, sino de recopilar archivos, validar datos, corregir diferencias de formato, comparar registros y consolidar resultados en planillas. Si bien el levantamiento realizado no considera una medición cronometrada formal de estos tiempos, sí evidencia que estas actividades requieren intervención manual recurrente y pueden retrasar la disponibilidad de información para la toma de decisiones.
+
+Un ejemplo representativo corresponde al análisis de rendimiento de una unidad de flota. Para obtener una visión consolidada puede ser necesario revisar información del bus y sus viajes, contrastar rutas recorridas, asociar conductores o tripulación, incorporar registros de combustible y calcular indicadores como kilómetros recorridos, litros cargados y rendimiento promedio. Al no existir una capa común de integración, este análisis queda expuesto a duplicidad de registros, errores de transcripción, diferencias entre nombres o códigos de buses y pérdida de trazabilidad sobre el origen de cada dato.
+
+El problema central abordado en este trabajo corresponde a la ausencia de una estructura arquitectónica que permita diseñar una plataforma capaz de centralizar progresivamente información operacional proveniente de distintas fuentes utilizadas por NarBus. Esta situación limita la posibilidad de integrar datos heterogéneos, organizar responsabilidades del sistema de forma clara y establecer una base técnica que permita incorporar nuevas funcionalidades conforme evolucionen las necesidades de la empresa.
+
+\section{Solución Propuesta}
+
+Para abordar el problema descrito, el presente proyecto propone el diseño de la arquitectura de una plataforma web orientada a la centralización progresiva de información operacional de NarBus. La solución busca establecer una base técnica que permita integrar fuentes de datos actualmente dispersas, estructurar la información de manera consistente y facilitar el desarrollo futuro de funcionalidades asociadas a distintas áreas de la organización.
+
+El proyecto contempla el diseño arquitectónico general de la plataforma, considerando sus componentes principales, responsabilidades, mecanismos de integración, flujos de información y relaciones con fuentes de datos existentes. Para guiar este proceso se utilizará el método Attribute-Driven Design, conocido como ADD, el cual permite orientar las decisiones arquitectónicas a partir de requerimientos funcionales críticos, atributos de calidad y restricciones propias del contexto del proyecto.
+
+Como mecanismo de validación, se desarrollará un prototipo funcional acotado al Módulo de Gestión de Flota. Este módulo se selecciona como caso de validación debido a que concentra información operacional relevante para NarBus y permite representar el problema de centralización de datos en un contexto concreto. Entre la información considerada se encuentran datos asociados a vehículos, conductores, rutas y consumo de combustible.
+
+La implementación completa de todos los componentes y funcionalidades de la plataforma queda fuera del alcance del presente trabajo. Por lo tanto, el producto principal del proyecto corresponde al diseño arquitectónico de la plataforma, mientras que el prototipo tiene como finalidad comprobar parcialmente la factibilidad técnica de las decisiones arquitectónicas adoptadas.
+
+\section{Alcance del proyecto}
+
+El alcance del presente trabajo comprende el análisis del contexto operacional y tecnológico actual de NarBus, la identificación de requerimientos relevantes, el diseño de una arquitectura de software para una plataforma web de centralización de información y la construcción de un prototipo funcional enfocado en el Módulo de Gestión de Flota.
+
+El diseño arquitectónico considera la definición de la estructura general del sistema, sus componentes principales, responsabilidades, mecanismos de integración con fuentes de datos, flujos de información y documentación arquitectónica mediante diagramas que permitan representar la solución en distintos niveles de abstracción.
+
+El prototipo funcional se limita a implementar una parte representativa de la arquitectura propuesta. Su propósito no es reemplazar los sistemas actualmente utilizados por NarBus ni constituir una plataforma productiva completa, sino demostrar que las decisiones arquitectónicas adoptadas pueden materializarse técnicamente en un componente funcional capaz de centralizar y consultar información operacional de manera estructurada.
+
+Quedan fuera del alcance del proyecto la implementación completa de todos los módulos o áreas funcionales de la plataforma, la migración total de datos históricos, la puesta en producción definitiva del sistema, la integración completa con todas las fuentes externas de información y la automatización integral de todos los procesos administrativos de NarBus.
+
+\section{Objetivos}
+
+\subsection{Objetivo general}
+
+Diseñar la arquitectura de una plataforma web destinada a centralizar la información de los sistemas empresariales de NarBus, estableciendo una estructura modular, orientada a la integración y con escalabilidad funcional para incorporar progresivamente nuevas fuentes y áreas de información.
+
+\subsection{Objetivos específicos}
+
+\begin{itemize}
+    \item Analizar el contexto operacional y tecnológico actual de NarBus, identificando fuentes de información, procesos relevantes, actores involucrados y problemas asociados a la fragmentación de datos.
+    \item Especificar los requisitos funcionales y no funcionales de la plataforma, considerando las necesidades de centralización, integración, consulta y gestión de información operacional.
+    \item Diseñar la arquitectura de software de la plataforma, definiendo sus componentes principales, responsabilidades, mecanismos de integración, flujos de información y relaciones entre los elementos del sistema.
+    \item Desarrollar un prototipo funcional que permita materializar una parte representativa del diseño arquitectónico propuesto.
+    \item Evaluar, una vez implementado el prototipo funcional, su comportamiento mediante pruebas de integración y de sistema, verificando que los componentes de la arquitectura se comunican correctamente y que el módulo desarrollado permite centralizar información de fuentes heterogéneas de forma consistente dentro del alcance definido.
+\end{itemize}

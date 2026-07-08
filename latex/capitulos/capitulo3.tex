@@ -1,0 +1,163 @@
+%-------------------------------------------------------------------------------------
+\chapter{Metodología\label{cap:cap3}}\newpage
+%-------------------------------------------------------------------------------------
+
+\section{Introducción}
+
+El presente capítulo describe la metodología utilizada para desarrollar el proyecto. Dado que el trabajo se orienta al diseño de una arquitectura de software y a la construcción de un prototipo funcional, se adopta una estrategia compuesta por dos enfoques complementarios: el modelo iterativo incremental, utilizado para organizar el avance del proyecto, y el método \textit{Attribute-Driven Design} (ADD), empleado como guía para la toma de decisiones arquitectónicas.
+
+El modelo iterativo incremental permite dividir el trabajo en ciclos sucesivos, donde cada iteración produce resultados verificables que sirven como base para la siguiente \citep{pressman2015software,sommerville2016software}. Por su parte, ADD permite diseñar la arquitectura a partir de drivers arquitectónicos, atributos de calidad, requerimientos funcionales críticos y restricciones relevantes \citep{bass2012software}. En este proyecto, ADD se aplica de forma adaptada al alcance del trabajo, priorizando la identificación de drivers, la selección de elementos arquitectónicos, la elección de conceptos de diseño y la validación de decisiones mediante trazabilidad.
+
+\section{Enfoque metodológico}
+
+La metodología combina planificación iterativa con diseño arquitectónico guiado por atributos. El modelo iterativo incremental define la secuencia de avance, mientras que ADD orienta la forma en que se toman, justifican y validan las decisiones arquitectónicas dentro de cada iteración.
+
+En este contexto, el incremento no se interpreta únicamente como una entrega funcional de software. Debido a que el objetivo principal del trabajo es diseñar una arquitectura para centralizar información, las primeras iteraciones producen artefactos arquitectónicos de complejidad creciente, tales como análisis de contexto, drivers, diagramas C4, descomposición interna, modelo de datos, matriz de trazabilidad y decisiones justificadas. El incremento funcional se materializa en la última iteración mediante un prototipo que demuestra la factibilidad técnica de la arquitectura propuesta.
+
+La documentación de la arquitectura se realiza mediante el modelo C4, ya que permite representar el sistema en distintos niveles de abstracción: contexto, contenedores y componentes \citep{brown2018software}.
+
+\section{Etapa preliminar de análisis}
+
+Antes de iniciar las iteraciones de diseño, se considera una etapa preliminar orientada a comprender el contexto del problema y levantar la información necesaria para guiar el proceso arquitectónico. Sus actividades principales son las siguientes:
+
+\begin{itemize}
+    \item Identificación del contexto organizacional y tecnológico de NarBus.
+    \item Revisión de procesos relacionados con información operacional, administrativa y gerencial.
+    \item Identificación de fuentes de datos, sistemas existentes, planillas, registros manuales y plataformas externas.
+    \item Levantamiento de requerimientos funcionales y no funcionales relevantes para el prototipo.
+    \item Identificación de restricciones técnicas, operacionales y de despliegue.
+    \item Definición inicial de drivers arquitectónicos que guían las decisiones de diseño.
+\end{itemize}
+
+El resultado de esta etapa corresponde al conjunto de antecedentes que alimenta la primera iteración de diseño arquitectónico.
+
+\subsection{Instrumentos de levantamiento de información}
+
+El levantamiento de información se desarrolló mediante instrumentos cualitativos, adecuados al alcance exploratorio del proyecto y al objetivo de comprender cómo NarBus gestiona actualmente su información operacional, administrativa y gerencial. Estos instrumentos permitieron obtener antecedentes sobre procesos, sistemas utilizados, fuentes de datos, actores involucrados, necesidades de centralización y restricciones que condicionan el diseño de la arquitectura.
+
+En primer lugar, se utilizaron entrevistas semiestructuradas con representantes de áreas internas de NarBus. Este instrumento fue seleccionado porque permite mantener una pauta común de análisis y, al mismo tiempo, profundizar en aspectos específicos según la experiencia de cada área. Las entrevistas se orientaron a identificar procesos actuales de generación y uso de información, sistemas utilizados, planillas o registros complementarios, problemas recurrentes, necesidades de reportabilidad y expectativas respecto de una plataforma centralizada.
+
+En segundo lugar, se realizó revisión documental de antecedentes internos proporcionados por la empresa, tales como descripciones de procesos, información sobre sistemas existentes, registros operacionales y documentación relacionada con fuentes de datos disponibles. Esta revisión permitió complementar las entrevistas y contrastar los hallazgos declarados con evidencia documental asociada al funcionamiento actual de la organización \citep{narbus2026manual}.
+
+Finalmente, se elaboró un catastro de fuentes de información, considerando sistemas empresariales, archivos Excel, registros internos y plataformas externas relevantes para la operación. Este catastro permitió clasificar las fuentes según su área de uso, tipo de información, mecanismo de acceso previsto y nivel de integración disponible, generando una base para definir posteriormente mecanismos de ingesta, validación y centralización.
+
+\subsection{Criterios de análisis del levantamiento}
+
+La información recopilada fue analizada mediante criterios definidos previamente para transformar los antecedentes cualitativos en insumos arquitectónicos. El análisis no se limitó a listar sistemas o necesidades, sino que buscó establecer relaciones entre problemas observados, requisitos derivados, restricciones y decisiones de diseño.
+
+Los criterios utilizados fueron los siguientes:
+
+\begin{itemize}
+    \item \textbf{Procesos actuales:} identificación de actividades donde las áreas generan, consultan, consolidan o validan información para apoyar la operación y la gestión interna.
+    \item \textbf{Fuentes de datos:} reconocimiento de sistemas, archivos, registros internos y plataformas externas utilizadas actualmente por la organización.
+    \item \textbf{Necesidades de información:} identificación de datos prioritarios para centralizar, consultar o utilizar en reportes futuros.
+    \item \textbf{Deficiencias operacionales:} análisis de brechas asociadas a dispersión de información, dependencia de planillas, duplicidad, baja trazabilidad e inconsistencias entre fuentes.
+    \item \textbf{Restricciones del proyecto:} identificación de condiciones técnicas, operacionales, de alcance y de despliegue que limitan o guían las decisiones arquitectónicas.
+    \item \textbf{Drivers arquitectónicos:} derivación de atributos de calidad, requisitos funcionales críticos y restricciones que deben orientar el diseño de la arquitectura.
+\end{itemize}
+
+Estos criterios permitieron mantener trazabilidad entre el levantamiento inicial y las decisiones arquitectónicas posteriores. De esta forma, los hallazgos de la etapa preliminar se transformaron en requisitos, restricciones y drivers que alimentan la aplicación adaptada del método ADD en las iteraciones siguientes.
+
+\section{Adaptación del método ADD}
+
+El método ADD propone diseñar arquitecturas de software a partir de atributos de calidad y decisiones sucesivas de descomposición \citep{bass2012software}. Para este proyecto, se adopta una versión adaptada que conserva la lógica central del método y la organiza en cuatro actividades aplicables a cada iteración.
+
+\begin{enumerate}
+    \item \textbf{Identificación y revisión de drivers.} Se reconocen los atributos de calidad, requisitos críticos y restricciones que influyen en la arquitectura.
+    \item \textbf{Selección del elemento a diseñar o descomponer.} Se define el alcance de análisis de la iteración, ya sea el sistema completo, un contenedor, un módulo o un conjunto de decisiones arquitectónicas.
+    \item \textbf{Elección de conceptos de diseño.} Se seleccionan estilos, patrones, tecnologías o tácticas arquitectónicas coherentes con los drivers priorizados.
+    \item \textbf{Asignación de responsabilidades y validación.} Se definen responsabilidades, relaciones, interfaces y decisiones de diseño, verificando su trazabilidad respecto de los drivers.
+\end{enumerate}
+
+Esta adaptación permite aplicar ADD de manera proporcional al alcance del proyecto, manteniendo una justificación explícita de las decisiones arquitectónicas sin extender innecesariamente el proceso metodológico.
+
+\section{Iteraciones del proyecto}
+
+El proyecto se estructura en cuatro iteraciones progresivas. Cada iteración posee un foco específico, entradas definidas y salidas verificables. La Tabla \ref{tab:resumen_iteraciones} resume la estructura metodológica utilizada.
+
+\vspace{1\baselineskip}
+
+\begin{table}[H]
+\centering
+\caption{Resumen de iteraciones del proyecto}
+\label{tab:resumen_iteraciones}
+\begin{tabular}{|p{0.16\textwidth}|p{0.23\textwidth}|p{0.25\textwidth}|p{0.25\textwidth}|}
+\hline
+\textbf{Iteración} & \textbf{Foco} & \textbf{Entrada} & \textbf{Salida} \\ \hline
+Iteración 1 & Estructura global del sistema & Drivers, requisitos y restricciones de la etapa preliminar & Diagramas C4 nivel 1 y nivel 2; decisiones arquitectónicas fundacionales \\ \hline
+Iteración 2 & Descomposición interna de módulos & Arquitectura global definida en la Iteración 1 & Diagrama C4 nivel 3; interfaces internas; modelo de datos por módulo \\ \hline
+Iteración 3 & Validación arquitectónica & Arquitectura detallada definida en la Iteración 2 & Matriz de trazabilidad entre drivers y decisiones; arquitectura validada \\ \hline
+Iteración 4 & Prototipo funcional & Arquitectura validada en la Iteración 3 & Prototipo funcional desplegado y evaluado mediante pruebas \\ \hline
+\end{tabular}
+\end{table}
+
+
+La primera iteración define la estructura global del sistema. A partir de los drivers arquitectónicos, requisitos críticos y restricciones identificadas en la etapa preliminar, se selecciona el sistema completo como elemento de diseño y se establecen sus límites, usuarios, sistemas externos y contenedores principales. Como resultado se generan los diagramas C4 de nivel 1 y nivel 2, además de las decisiones arquitectónicas fundacionales.
+
+La segunda iteración profundiza en la descomposición interna del backend, debido a que concentra la lógica de negocio y la integración con las fuentes de información. En esta etapa se definen módulos, responsabilidades, interfaces principales y estructuras de datos asociadas, produciendo el diagrama C4 de nivel 3 y una base para el modelo de datos.
+
+La tercera iteración valida la coherencia entre la arquitectura definida y los drivers arquitectónicos priorizados. Para ello, se construye una matriz de trazabilidad que relaciona drivers, decisiones arquitectónicas y criterios de validación, permitiendo detectar brechas o decisiones que requieran ajuste antes de implementar el prototipo.
+
+La cuarta iteración concreta una parte representativa de la arquitectura mediante un prototipo funcional. En esta etapa se seleccionan flujos y módulos de mayor valor para NarBus, se integran frontend, backend y base de datos, y se ejecutan pruebas orientadas a verificar comunicación entre componentes, persistencia de datos y centralización consistente de información.
+
+\section{Matriz de alineación metodológica}
+
+Con el fin de asegurar la coherencia entre los objetivos específicos del proyecto, las actividades metodológicas ejecutadas y las evidencias generadas, se define una matriz de alineación. Esta matriz permite explicitar cómo cada objetivo se aborda dentro del proceso metodológico y qué resultado verificable se espera obtener en el desarrollo del trabajo.
+
+\vspace{1\baselineskip}
+
+\small
+\begin{longtable}{|p{0.20\textwidth}|p{0.28\textwidth}|p{0.24\textwidth}|p{0.17\textwidth}|}
+\caption{Matriz de alineación entre objetivo, actividad, resultado y evidencia.}
+\label{tab:matriz_objetivo_actividad_resultado_evidencia} \\
+\hline
+\rowcolor[HTML]{ECEFF1}
+\textbf{Objetivo específico} & \textbf{Actividad metodológica} & \textbf{Resultado esperado} & \textbf{Evidencia generada} \\ \hline
+\endfirsthead
+
+\hline
+\rowcolor[HTML]{ECEFF1}
+\textbf{Objetivo específico} & \textbf{Actividad metodológica} & \textbf{Resultado esperado} & \textbf{Evidencia generada} \\ \hline
+\endhead
+
+\hline
+\endfoot
+
+Analizar el contexto operacional y tecnológico actual de NarBus. & Aplicación de entrevistas semiestructuradas, revisión documental y catastro de fuentes de información. & Identificación de actores, procesos, fuentes de datos, sistemas existentes, deficiencias y restricciones del contexto actual. & Síntesis del levantamiento, tabla de dimensiones, descripción del ecosistema tecnológico y fuentes identificadas. \\ \hline
+
+Especificar requisitos funcionales y no funcionales de la plataforma. & Análisis cualitativo de necesidades, problemas, restricciones y drivers derivados del levantamiento. & Requisitos trazables a necesidades de centralización, integración, consulta, reportabilidad, seguridad, mantenibilidad e interoperabilidad. & Tablas de requisitos funcionales, requisitos no funcionales, restricciones y drivers arquitectónicos iniciales. \\ \hline
+
+Diseñar la arquitectura de software de la plataforma. & Aplicación adaptada de ADD para seleccionar estilos, contenedores, módulos, responsabilidades, mecanismos de integración y modelo conceptual de datos. & Arquitectura documentada en distintos niveles de abstracción y justificada según drivers arquitectónicos. & Diagramas C4 nivel 1, nivel 2 y nivel 3; tablas de responsabilidades, estrategias y decisiones arquitectónicas. \\ \hline
+
+Desarrollar un prototipo funcional representativo. & Implementación acotada del Módulo de Gestión de Flota, integrando frontend, backend, base de datos y datos simulados representativos. & Prototipo capaz de consultar y consolidar información operacional de flota, viajes y combustible. & Descripción del prototipo, tecnologías utilizadas, funcionalidades implementadas y evidencias visuales del sistema. \\ \hline
+
+Evaluar el prototipo y la coherencia de la arquitectura. & Validación conceptual mediante escenarios de calidad y matriz de trazabilidad; validación práctica mediante pruebas de integración y sistema. & Verificación de comunicación entre componentes, persistencia, centralización de datos y correspondencia entre drivers y decisiones. & Matriz de trazabilidad, escenarios de calidad, tabla de pruebas, resultados de validación y análisis de riesgos. \\ \hline
+
+\end{longtable}
+\normalsize
+
+\section{Técnicas de validación}
+
+La validación del proyecto se realiza en dos niveles complementarios: validación arquitectónica conceptual y validación técnica del prototipo. Esta separación es necesaria porque el producto principal del trabajo corresponde al diseño de una arquitectura de software, mientras que el prototipo cumple la función de comprobar parcialmente la factibilidad técnica de las decisiones adoptadas.
+
+La validación arquitectónica conceptual se basa en la trazabilidad entre problemas identificados, drivers arquitectónicos, decisiones de diseño y evidencia de cumplimiento. Para ello, se utilizan escenarios de calidad, matriz de trazabilidad y revisión de riesgos técnicos. Los escenarios de calidad permiten expresar atributos como mantenibilidad, interoperabilidad, escalabilidad funcional, trazabilidad, portabilidad y consistencia de datos en situaciones concretas. La matriz de trazabilidad permite comprobar que cada driver relevante posee una decisión arquitectónica asociada y que dicha decisión responde a una necesidad identificada durante el levantamiento.
+
+La revisión de riesgos técnicos permite identificar condiciones que podrían afectar la implementación o evolución futura de la plataforma, tales como acoplamiento entre módulos, calidad variable de los datos externos, dependencia de servicios administrados, crecimiento de la base centralizada o definición insuficiente de permisos. Estos riesgos se analizan para proponer mitigaciones coherentes con la arquitectura, como separación modular, validaciones de ingesta, registro de trazabilidad, control de acceso por roles y uso de despliegue reproducible.
+
+La validación técnica del prototipo se realiza mediante pruebas orientadas a verificar el comportamiento de los componentes implementados. Estas pruebas consideran comunicación entre frontend y backend, funcionamiento de endpoints principales, consulta y persistencia en la base de datos, consolidación de registros operacionales y consistencia básica de la información centralizada. Dado que el prototipo se acota al Módulo de Gestión de Flota, la validación se enfoca en comprobar que dicho módulo materializa decisiones representativas de la arquitectura: separación por capas, uso de API REST, persistencia centralizada, agregación de datos y generación de indicadores.
+
+Los criterios utilizados para interpretar los resultados de validación son los siguientes:
+
+\begin{itemize}
+    \item \textbf{Coherencia arquitectónica:} las decisiones de diseño deben responder a drivers y restricciones identificados en el levantamiento.
+    \item \textbf{Trazabilidad:} debe ser posible relacionar problemas, requisitos, drivers, decisiones y evidencia de cumplimiento.
+    \item \textbf{Integración técnica:} los componentes implementados deben comunicarse correctamente mediante las interfaces definidas.
+    \item \textbf{Centralización de información:} el prototipo debe permitir almacenar, consultar y consolidar información operacional en una base común.
+    \item \textbf{Representatividad del prototipo:} el módulo implementado debe cubrir un flujo suficientemente relevante para demostrar la factibilidad de la arquitectura propuesta.
+\end{itemize}
+
+\section{Síntesis del capítulo}
+
+En este capítulo se presentó la metodología utilizada para desarrollar el proyecto. Se definió un enfoque iterativo incremental complementado con el método ADD para orientar el diseño arquitectónico. Además, se describió la etapa preliminar de análisis, los instrumentos de levantamiento de información, los criterios de análisis, la adaptación del método ADD, las cuatro iteraciones del proyecto, la matriz de alineación metodológica y las técnicas de validación consideradas.
+
+Esta metodología permite avanzar desde la comprensión del contexto organizacional y tecnológico hacia una arquitectura documentada, validada y parcialmente implementada mediante un prototipo funcional.

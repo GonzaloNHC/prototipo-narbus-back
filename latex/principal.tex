@@ -1,0 +1,140 @@
+\documentclass[mag]{tesismagisterdci} %  Por defecto espaciado 1 y medio
+
+
+%% The natbib package gives you the following definitons                             
+%% that extend the simple \cite:                                                     
+%   \citet{key} ==>>                Jones et al. (1990)                              
+%   \citet*{key} ==>>               Jones, Baker, and Smith (1990)                   
+%   \citep{key} ==>>                (Jones et al., 1990)                             
+%   \citep*{key} ==>>               (Jones, Baker, and Smith, 1990)                  
+%   \citep[chap. 2]{key} ==>>       (Jones et al., 1990, chap. 2)                    
+%   \citep[e.g.][]{key} ==>>        (e.g. Jones et al., 1990)                        
+%   \citep[e.g.][p. 32]{key} ==>>   (e.g. Jones et al., p. 32)                       
+%   \citeauthor{key} ==>>           Jones et al.                                     
+%   \citeauthor*{key} ==>>          Jones, Baker, and Smith                          
+%   \citeyear{key} ==>>             1990                                    % Esta sección permite enumerar las subsubsections         
+\setcounter{tocdepth}{3}
+\setcounter{secnumdepth}{3}
+% Fin del comentario
+
+\usepackage[round,colon,authoryear]{natbib}
+\usepackage{longtable}
+\usepackage{hyperref}
+\usepackage{float}
+\usepackage{changepage}
+\usepackage{rotating} % Permite usar el entorno sidewaystable
+\usepackage{pdflscape}
+\usepackage[table,xcdraw]{xcolor}
+\usepackage{float}
+
+\setlength{\bibsep}{0pt}
+\bibliographystyle{apalike}
+% set path where images are stored
+\graphicspath{{./imagenes/}}
+
+% paquete de pdf
+\usepackage{pdfpages}
+
+% fin de comentario
+\usepackage[utf8]{inputenc}
+\usepackage[spanish,es-tabla]{babel}
+\usepackage[T1]{fontenc}
+\usepackage{titlesec}
+\titleformat{\chapter}[display]
+ {\normalfont\huge\bfseries\centering}{\chaptertitlename\ \thechapter}{10pt}{\huge}
+\usepackage{amssymb, amsmath}
+\usepackage{tcolorbox}
+\usepackage{xcolor,colortbl}
+\usepackage[toc,section=chapter]{glossaries}
+\makeglossaries
+\usepackage[titletoc]{appendix}
+\usepackage{lipsum}
+\usepackage{multirow}
+\usepackage{array}
+\usepackage[none]{hyphenat}
+\makeatletter
+\def\@classoptionslist{<class options except `margin` OR empty>}
+\makeatother
+\usepackage[letterpaper,
+            bindingoffset=0mm,
+            left=30mm,
+            right=20mm,
+            top=20mm,
+            bottom=20mm,
+            footskip=14mm]{geometry}
+
+\usepackage{multibib}
+\newcites{SLR}{Referencias de Mapeo Sistemático}
+
+%BORDES EN IMAGENES
+%\fboxsep=5mm%padding thickness
+\fboxrule=0.5pt%border thickness
+
+\addto\captionsspanish{%
+  \renewcommand\appendixname{Anexo}
+  \renewcommand\appendixpagename{Anexos}
+}
+
+%---------------------
+%      Completar Variables
+%----------------------
+%
+%
+\newcommand{\nombreAutor}{AUTOR} %En mayúsculas
+\newcommand{\nombrePGuia}{PROF. GUÍA} %En mayúsculas
+%titulo 
+\newcommand{\tituloTrabajo}{"Título trabajo"} %En mayúsculas
+\newcommand{\fecha}{Mes, año} %Mes, año%
+
+
+
+
+
+
+
+
+\def\sfthing#1#2{\def#1{\mbox{{\small\normalfont\sffamily #2}}}}
+
+\sfthing{\PP}{P}
+\sfthing{\FF}{F}
+
+
+%===
+\begin{document}
+
+\frontmatter
+    \include{./misc/portada}
+
+    \include{./misc/comision} 
+    \thispagestyle{empty}
+    
+    \include{./misc/agradecimientos}
+    \thispagestyle{empty}
+ 
+     \include{./misc/abstract}
+    \thispagestyle{empty}
+    
+    \tableofcontents
+    \thispagestyle{empty}
+    
+    \listoffigures
+    \thispagestyle{empty}
+    
+    \listoftables
+    \thispagestyle{empty}
+    
+% --------------------------------------------------------------
+\mainmatter
+
+    \input{./capitulos/capitulo1}
+    \input{./capitulos/capitulo2}
+    \input{./capitulos/capitulo3}
+    \input{./capitulos/capitulo4}
+    \input{./capitulos/capitulo5}
+    \bibliography{./bibliografia/referencias}
+    \bibliographystyleSLR{apalike}
+    \input{./misc/anexo}
+    
+% ---------------------------------------------------------------
+
+\end{document}
